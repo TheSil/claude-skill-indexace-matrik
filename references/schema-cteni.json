@@ -1,0 +1,918 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Čtení jednoho skenu (matrika-cteni/1)",
+  "description": "Píše čtenář. Texty doslova, bez převodu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "sken",
+    "strany",
+    "zaznamy"
+  ],
+  "properties": {
+    "format": {
+      "const": "matrika-cteni/1"
+    },
+    "sken": {
+      "$ref": "#/$defs/sken"
+    },
+    "strany": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/strana"
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "duvod": {
+      "$ref": "#/$defs/text",
+      "description": "povinný, když je počet 0: prázdná strana, přefocený snímek 14"
+    },
+    "zaznamy": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/zaznam"
+      }
+    },
+    "hlaseni": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "description": "vzkazy koordinátorovi: nejistá místa, nová pravidla, co je vynecháno"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "datum": {
+      "type": "string",
+      "pattern": "^[0-9?]{4}(-[0-9?]{2}(-[0-9?]{2})?)?\\??$",
+      "description": "RRRR-MM-DD, RRRR-MM nebo RRRR; nečitelná číslice = ?, celé nejisté = ? na konci"
+    },
+    "cislo": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "minimum": 0,
+      "pattern": "^[0-9?]*\\?[0-9?]*$",
+      "description": "číslo; text jen s otazníkem (\"1?\")"
+    },
+    "vyrez": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "properties": {
+        "x0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "sken": {
+          "$ref": "#/$defs/text",
+          "description": "jen když část záznamu leží na jiném skenu: jeho soubor"
+        }
+      },
+      "description": "obdélník v procentech šířky a výšky původního skenu, od levého horního rohu"
+    },
+    "osoba": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jmeno": {
+          "$ref": "#/$defs/text"
+        },
+        "prijmeni": {
+          "$ref": "#/$defs/text"
+        },
+        "rodne_prijmeni": {
+          "$ref": "#/$defs/text",
+          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+        },
+        "povolani": {
+          "$ref": "#/$defs/text",
+          "description": "povolání i postavení, doslova vše, co u osoby stojí"
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "zemrel": {
+          "const": true,
+          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+        },
+        "pribuzni": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pribuzny"
+          },
+          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+        }
+      },
+      "minProperties": 1
+    },
+    "ucastnik": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "stálé číslo osoby v seznamu; nepřečíslovává se"
+        },
+        "jmeno": {
+          "$ref": "#/$defs/text"
+        },
+        "prijmeni": {
+          "$ref": "#/$defs/text"
+        },
+        "rodne_prijmeni": {
+          "$ref": "#/$defs/text",
+          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+        },
+        "povolani": {
+          "$ref": "#/$defs/text",
+          "description": "povolání i postavení, doslova vše, co u osoby stojí"
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "zemrel": {
+          "const": true,
+          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+        },
+        "pribuzni": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pribuzny"
+          },
+          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+        },
+        "manzelka_predchoziho": {
+          "const": true,
+          "description": "„dessen Ehegattin“: manželka osoby o řádek výš; chybějící příjmení doplní skript"
+        }
+      },
+      "minProperties": 2
+    },
+    "osoba_se_stavem": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jmeno": {
+          "$ref": "#/$defs/text"
+        },
+        "prijmeni": {
+          "$ref": "#/$defs/text"
+        },
+        "rodne_prijmeni": {
+          "$ref": "#/$defs/text",
+          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+        },
+        "povolani": {
+          "$ref": "#/$defs/text",
+          "description": "povolání i postavení, doslova vše, co u osoby stojí"
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "zemrel": {
+          "const": true,
+          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+        },
+        "pribuzni": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pribuzny"
+          },
+          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+        },
+        "stav": {
+          "type": "string",
+          "pattern": "^((svobodny|zenaty|vdana|vdovec|vdova|rozvedeny)\\??|\\?)$"
+        },
+        "vek": {
+          "$ref": "#/$defs/vek"
+        }
+      },
+      "minProperties": 1
+    },
+    "vek": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "zapis": {
+          "$ref": "#/$defs/text"
+        },
+        "roky": {
+          "$ref": "#/$defs/cislo"
+        },
+        "mesice": {
+          "$ref": "#/$defs/cislo"
+        },
+        "dny": {
+          "$ref": "#/$defs/cislo"
+        },
+        "hodiny": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9?]*\\?[0-9?]*$",
+          "description": "i zlomek: půl hodiny = 0.5"
+        }
+      },
+      "minProperties": 1
+    },
+    "zemrely": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jmeno": {
+          "$ref": "#/$defs/text"
+        },
+        "prijmeni": {
+          "$ref": "#/$defs/text"
+        },
+        "rodne_prijmeni": {
+          "$ref": "#/$defs/text",
+          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+        },
+        "povolani": {
+          "$ref": "#/$defs/text",
+          "description": "povolání i postavení, doslova vše, co u osoby stojí"
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "zemrel": {
+          "const": true,
+          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+        },
+        "pribuzni": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pribuzny"
+          },
+          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+        },
+        "stav": {
+          "type": "string",
+          "pattern": "^((svobodny|zenaty|vdana|vdovec|vdova|rozvedeny)\\??|\\?)$"
+        },
+        "vek": {
+          "$ref": "#/$defs/vek"
+        },
+        "pohlavi": {
+          "enum": [
+            "m",
+            "z"
+          ]
+        }
+      },
+      "minProperties": 1
+    },
+    "pribuzny": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "vztah"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "stálé číslo osoby v seznamu; nepřečíslovává se"
+        },
+        "vztah": {
+          "type": "string",
+          "pattern": "^((otec|matka|manzel|manzelka|syn|dcera|bratr|sestra|ded|babicka|vnuk|vnucka|stryc|teta|synovec|neter|zet|snacha|tchan|tchyne|svagr|svagrova|otcim|macecha|pastorek|pastorkyne|jiny)\\??|\\?)$",
+          "description": "kým je tato osoba té, u které je zapsaná (otec, matka, manzel, manzelka, syn, dcera, bratr, sestra, ded, babicka, vnuk, vnucka, stryc, teta, synovec, neter, zet, snacha, tchan, tchyne, svagr, svagrova, otcim, macecha, pastorek, pastorkyne, jiny); u „Tochter des Johann“ je Johann otec"
+        },
+        "vztah_zapis": {
+          "$ref": "#/$defs/text",
+          "description": "doslovná slova o vztahu: „Tochter des“, „hinterl. Wittwe“; u jiny povinné"
+        },
+        "jmeno": {
+          "$ref": "#/$defs/text"
+        },
+        "prijmeni": {
+          "$ref": "#/$defs/text"
+        },
+        "rodne_prijmeni": {
+          "$ref": "#/$defs/text",
+          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+        },
+        "povolani": {
+          "$ref": "#/$defs/text",
+          "description": "povolání i postavení, doslova vše, co u osoby stojí"
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "zemrel": {
+          "const": true,
+          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+        },
+        "pribuzni": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/pribuzny"
+          },
+          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+        },
+        "stav": {
+          "type": "string",
+          "pattern": "^((svobodny|zenaty|vdana|vdovec|vdova|rozvedeny)\\??|\\?)$"
+        }
+      },
+      "minProperties": 3
+    },
+    "dite": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "jmeno": {
+          "$ref": "#/$defs/text"
+        },
+        "prijmeni": {
+          "$ref": "#/$defs/text"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+        },
+        "pohlavi": {
+          "enum": [
+            "m",
+            "z"
+          ]
+        },
+        "manzelske": {
+          "type": "boolean"
+        }
+      }
+    },
+    "narozeni": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "typ",
+        "strana",
+        "vyrez",
+        "dite"
+      ],
+      "properties": {
+        "typ": {
+          "const": "narozeni"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "stálé číslo záznamu na skenu; vložený záznam dostane další volné, nepřečíslovává se; pořadí určuje pořadí v poli"
+        },
+        "strana": {
+          "enum": [
+            "vlevo",
+            "vpravo",
+            "cela"
+          ],
+          "description": "cela = sken s jedinou stranou"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "vyrez": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vyrez"
+          },
+          "minItems": 1
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "stav_zapisu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "druh",
+            "duvod"
+          ],
+          "properties": {
+            "druh": {
+              "enum": [
+                "skrtnuty",
+                "zdvojeny",
+                "necitelny"
+              ]
+            },
+            "duvod": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "jen u nezvyklého zápisu; do počtu strany se započítává"
+        },
+        "pripisky": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "zapis"
+            ],
+            "properties": {
+              "zapis": {
+                "$ref": "#/$defs/text"
+              },
+              "datum": {
+                "$ref": "#/$defs/datum"
+              }
+            }
+          },
+          "description": "dodatečně připsané: úmrtí dítěte (†), legitimace, sňatek; zapis doslova, datum události"
+        },
+        "poznamky": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "jina_cteni": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pole",
+              "cteni"
+            ],
+            "properties": {
+              "pole": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+                "description": "cesta k nejistému poli, v závorce id osoby: otec.prijmeni, kmotri[1].prijmeni, zenich.pribuzni[2].jmeno"
+              },
+              "cteni": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "datum_narozeni": {
+          "$ref": "#/$defs/datum"
+        },
+        "datum_krtu": {
+          "$ref": "#/$defs/datum"
+        },
+        "dite": {
+          "$ref": "#/$defs/dite"
+        },
+        "otec": {
+          "$ref": "#/$defs/osoba"
+        },
+        "matka": {
+          "$ref": "#/$defs/osoba"
+        },
+        "kmotri": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ucastnik"
+          }
+        },
+        "vicercata": {
+          "$ref": "#/$defs/vicercata"
+        }
+      }
+    },
+    "snatek": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "typ",
+        "strana",
+        "vyrez",
+        "zenich",
+        "nevesta"
+      ],
+      "properties": {
+        "typ": {
+          "const": "snatek"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "stálé číslo záznamu na skenu; vložený záznam dostane další volné, nepřečíslovává se; pořadí určuje pořadí v poli"
+        },
+        "strana": {
+          "enum": [
+            "vlevo",
+            "vpravo",
+            "cela"
+          ],
+          "description": "cela = sken s jedinou stranou"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "vyrez": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vyrez"
+          },
+          "minItems": 1
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "stav_zapisu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "druh",
+            "duvod"
+          ],
+          "properties": {
+            "druh": {
+              "enum": [
+                "skrtnuty",
+                "zdvojeny",
+                "necitelny"
+              ]
+            },
+            "duvod": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "jen u nezvyklého zápisu; do počtu strany se započítává"
+        },
+        "pripisky": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "zapis"
+            ],
+            "properties": {
+              "zapis": {
+                "$ref": "#/$defs/text"
+              },
+              "datum": {
+                "$ref": "#/$defs/datum"
+              }
+            }
+          },
+          "description": "dodatečně připsané: úmrtí dítěte (†), legitimace, sňatek; zapis doslova, datum události"
+        },
+        "poznamky": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "jina_cteni": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pole",
+              "cteni"
+            ],
+            "properties": {
+              "pole": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+                "description": "cesta k nejistému poli, v závorce id osoby: otec.prijmeni, kmotri[1].prijmeni, zenich.pribuzni[2].jmeno"
+              },
+              "cteni": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "datum": {
+          "$ref": "#/$defs/datum"
+        },
+        "zenich": {
+          "$ref": "#/$defs/osoba_se_stavem"
+        },
+        "nevesta": {
+          "$ref": "#/$defs/osoba_se_stavem"
+        },
+        "svedci": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/ucastnik"
+          }
+        }
+      }
+    },
+    "umrti": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "typ",
+        "strana",
+        "vyrez",
+        "zemrely"
+      ],
+      "properties": {
+        "typ": {
+          "const": "umrti"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "stálé číslo záznamu na skenu; vložený záznam dostane další volné, nepřečíslovává se; pořadí určuje pořadí v poli"
+        },
+        "strana": {
+          "enum": [
+            "vlevo",
+            "vpravo",
+            "cela"
+          ],
+          "description": "cela = sken s jedinou stranou"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "vyrez": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/vyrez"
+          },
+          "minItems": 1
+        },
+        "obec": {
+          "$ref": "#/$defs/text"
+        },
+        "cislo_domu": {
+          "$ref": "#/$defs/text"
+        },
+        "stav_zapisu": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "druh",
+            "duvod"
+          ],
+          "properties": {
+            "druh": {
+              "enum": [
+                "skrtnuty",
+                "zdvojeny",
+                "necitelny"
+              ]
+            },
+            "duvod": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "jen u nezvyklého zápisu; do počtu strany se započítává"
+        },
+        "pripisky": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "zapis"
+            ],
+            "properties": {
+              "zapis": {
+                "$ref": "#/$defs/text"
+              },
+              "datum": {
+                "$ref": "#/$defs/datum"
+              }
+            }
+          },
+          "description": "dodatečně připsané: úmrtí dítěte (†), legitimace, sňatek; zapis doslova, datum události"
+        },
+        "poznamky": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "jina_cteni": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "pole",
+              "cteni"
+            ],
+            "properties": {
+              "pole": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+                "description": "cesta k nejistému poli, v závorce id osoby: otec.prijmeni, kmotri[1].prijmeni, zenich.pribuzni[2].jmeno"
+              },
+              "cteni": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "datum_umrti": {
+          "$ref": "#/$defs/datum"
+        },
+        "datum_pohrbu": {
+          "$ref": "#/$defs/datum"
+        },
+        "zemrely": {
+          "$ref": "#/$defs/zemrely"
+        },
+        "pricina_umrti": {
+          "$ref": "#/$defs/text",
+          "description": "nemoc a druh smrti, doslova"
+        }
+      }
+    },
+    "vicercata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "pocet"
+      ],
+      "properties": {
+        "pocet": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6,
+          "description": "kolik dětí se narodilo: 2 = dvojčata, 3 = trojčata"
+        },
+        "sourozenci": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9]{4}-)?[0-9]+$"
+          },
+          "minItems": 1,
+          "description": "id záznamů ostatních dětí: „3“ na témž skenu, „0013-1“ na jiném; chybí = zápis sourozence v knize není nebo se zatím nenašel"
+        },
+        "zapis": {
+          "$ref": "#/$defs/text",
+          "description": "jak to v knize stojí: Zwillinge, gemelli"
+        },
+        "nejiste": {
+          "const": true,
+          "description": "zápis to neříká, plyne to jen ze stejných rodičů a data"
+        }
+      },
+      "description": "dítě z vícerčat; každé má vlastní záznam a odkazy vedou oběma směry"
+    },
+    "zaznam": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/narozeni"
+        },
+        {
+          "$ref": "#/$defs/snatek"
+        },
+        {
+          "$ref": "#/$defs/umrti"
+        }
+      ]
+    },
+    "strana": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "strana",
+        "pocet"
+      ],
+      "properties": {
+        "strana": {
+          "enum": [
+            "vlevo",
+            "vpravo",
+            "cela"
+          ],
+          "description": "cela = sken s jedinou stranou"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "pocet": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "záznamy, které na straně začínají, napočítané před čtením"
+        }
+      }
+    },
+    "sken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "soubor",
+        "sirka",
+        "vyska"
+      ],
+      "properties": {
+        "soubor": {
+          "$ref": "#/$defs/text",
+          "description": "název souboru původního skenu"
+        },
+        "stranka_pdf": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "snimek": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "číslo snímku z archivu; jen dodané uživatelem"
+        },
+        "sirka": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "vyska": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "url": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

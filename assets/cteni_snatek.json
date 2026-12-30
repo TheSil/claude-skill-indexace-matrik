@@ -1,0 +1,97 @@
+{
+  "format": "matrika-cteni/1",
+  "sken": {
+    "soubor": "0030.jpg",
+    "snimek": 30,
+    "sirka": 4000,
+    "vyska": 3000
+  },
+  "strany": [
+    {
+      "strana": "cela",
+      "folio": "15",
+      "pocet": 1
+    }
+  ],
+  "zaznamy": [
+    {
+      "id": 1,
+      "typ": "snatek",
+      "strana": "cela",
+      "folio": "15",
+      "vyrez": [
+        {
+          "x0": 4,
+          "y0": 20,
+          "x1": 96,
+          "y1": 34
+        }
+      ],
+      "datum": "1790-02-08",
+      "obec": "Lhota",
+      "zenich": {
+        "jmeno": "Wenzel",
+        "prijmeni": "Nowak",
+        "povolani": "Weber",
+        "obec": "Kanitz",
+        "cislo_domu": "12",
+        "stav": "vdovec",
+        "vek": {
+          "zapis": "34",
+          "roky": 34
+        },
+        "pribuzni": [
+          {
+            "id": 1,
+            "vztah": "otec",
+            "vztah_zapis": "Sohn des seel.",
+            "jmeno": "Jakob",
+            "povolani": "Häusler",
+            "zemrel": true
+          }
+        ]
+      },
+      "nevesta": {
+        "jmeno": "Anna",
+        "prijmeni": "Kowarzowa",
+        "rodne_prijmeni": "Dworzakin",
+        "obec": "Lhota",
+        "cislo_domu": "3",
+        "stav": "vdova",
+        "vek": {
+          "zapis": "28",
+          "roky": 28
+        },
+        "pribuzni": [
+          {
+            "id": 1,
+            "vztah": "manzel",
+            "vztah_zapis": "Wittwe nach",
+            "jmeno": "Johann",
+            "zemrel": true
+          },
+          {
+            "id": 2,
+            "vztah": "otec",
+            "vztah_zapis": "Tochter des",
+            "jmeno": "Martin",
+            "povolani": "Müller"
+          }
+        ]
+      },
+      "svedci": [
+        {
+          "id": 1,
+          "jmeno": "Joseph",
+          "prijmeni": "Czerny",
+          "povolani": "Schulmeister"
+        },
+        {
+          "id": 2,
+          "jmeno": "Franz",
+          "prijmeni": "Duschek"
+        }
+      ]
+    }
+  ]
+}

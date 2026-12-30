@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Kontrola přepisu (matrika-review/1)",
+  "description": "Schválení a opravy. Přepis se nemění, opravy se použijí až při tvorbě výstupu.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "kniha",
+    "polozky"
+  ],
+  "properties": {
+    "format": {
+      "const": "matrika-review/1"
+    },
+    "kniha": {
+      "$ref": "#/$defs/text",
+      "description": "id knihy"
+    },
+    "polozky": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/polozka"
+      }
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "polozka": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "zaznam",
+        "stav",
+        "kdo",
+        "kdy"
+      ],
+      "properties": {
+        "zaznam": {
+          "$ref": "#/$defs/text",
+          "description": "id záznamu: 0012-3"
+        },
+        "pole": {
+          "type": "string",
+          "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+          "description": "cesta k jednoduché hodnotě, v závorce id osoby: otec.prijmeni.norm, kmotri[2].jmeno; bez pole = celý záznam"
+        },
+        "stav": {
+          "enum": [
+            "schvaleno",
+            "opraveno",
+            "vratit"
+          ],
+          "description": "vratit = přečíst znovu"
+        },
+        "puvodni": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "null"
+          ],
+          "description": "hodnota v přepisu, ke které se kontrola vztahuje; null = pole chybělo"
+        },
+        "nova": {
+          "type": [
+            "string",
+            "integer",
+            "boolean",
+            "null"
+          ],
+          "description": "jen u opraveno; null = pole smazat"
+        },
+        "kdo": {
+          "$ref": "#/$defs/text"
+        },
+        "kdy": {
+          "type": "string",
+          "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T[0-9:.]+(Z|[+-][0-9:]+)?)?$",
+          "description": "RRRR-MM-DD nebo s časem"
+        },
+        "poznamka": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

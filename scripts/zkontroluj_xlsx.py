@@ -16,26 +16,30 @@ from openpyxl import load_workbook
 from openpyxl.utils import get_column_letter
 
 sys.dont_write_bytecode = True  # nenechávat __pycache__ ve složce skillu
-from vytvor_xlsx import (AUTOMATICKE, CISELNE, LISTY, SLOUPCE, TABULKA_JMEN,
-                         chyby_hlavicky, hlavicka_listu, nacti_jmena,
-                         rozsahy_pravidla, urci_typ, zkontroluj)
+from matrika import (CISELNE, LISTY, SLOUPCE, VEK_DILY, Jmena, automaticke, utf8,
+                     zkontroluj_radky)
+from vytvor_xlsx import chybejici_sloupce, rozsahy_pravidla, sloupce_listu, urci_typ
 
 
 def zkontroluj_list(ws, typ, jmena):
-    sloupce = SLOUPCE[typ]
-    chyby = chyby_hlavicky(hlavicka_listu(ws), sloupce)
+    sloupce, chyby = sloupce_listu(ws, typ)
     if chyby:
         return 0, 0, chyby + ["obsah se kvůli hlavičce nekontroloval"], []
 
     overit, zaznamy, rucne_barvene = [], [], []
+    chybi = chybejici_sloupce(sloupce, typ, SLOUPCE[typ])
+    if chybi:
+        overit.append("starší index bez sloupců " + ", ".join(chybi)
+                      + "; doplní je vytvor_xlsx.py --pripojit")
     pravidlo = rozsahy_pravidla(ws)
     nepokryte = []
     ids = []
-    datove = [s for s in sloupce if s not in AUTOMATICKE]
+    auto = automaticke(sloupce)
+    datove = [s for s in sloupce if s not in auto]
     prazdne, posledni = [], 1
     for r in range(2, ws.max_row + 1):
         bunky = dict(zip(sloupce, ws[r]))
-        # Řádek jen s id nebo předvyplněným vzorcem (šablona) není záznam.
+        # Řádek jen s id nebo předvyplněným vzorcem není záznam.
         if all(bunky[s].value in (None, "") for s in datove):
             prazdne.append(r)
             continue
@@ -49,7 +53,7 @@ def zkontroluj_list(ws, typ, jmena):
             if not any(c1 <= bunka.column <= c2 and r1 <= r <= r2
                        for c1, r1, c2, r2 in pravidlo):
                 nepokryte.append(adresa)
-            if v in (None, "") or s in AUTOMATICKE:
+            if v in (None, "") or s in auto:
                 continue
             if isinstance(v, str):
                 if v.startswith("=") and bunka.data_type == "f":
@@ -70,7 +74,7 @@ def zkontroluj_list(ws, typ, jmena):
                 overit.append(f"{adresa}: {s} = {v}: číslo v textovém sloupci")
             z[s] = int(v) if isinstance(v, float) and v.is_integer() else v
         ids.append((r, bunky["id"].value))
-        if "věk total" in sloupce:
+        if "věk total" in auto:
             chyby += chyby_veku(bunky, r)
         zaznamy.append((f"ř. {r}", z))
 
@@ -88,13 +92,14 @@ def zkontroluj_list(ws, typ, jmena):
                       f"{', '.join(rucne_barvene[:5])}; červená má být jen z pravidla")
 
     nejiste = sum("?" in str(v) for _, z in zaznamy for v in z.values())
-    obsah, prevody = zkontroluj(zaznamy, typ, jmena)
+    obsah, prevody, nezname = zkontroluj_radky(zaznamy, typ, jmena)
+    obsah += [f"křestní jméno mimo tabulku: {s} ({', '.join(m[:5])})" for s, m in nezname.items()]
     overit += [f"křestní jméno není normalizované: {p} ({n}×)" for p, n in prevody.items()]
     return len(zaznamy), nejiste, chyby, overit + obsah
 
 
 def chyby_veku(bunky, r):
-    veky = [bunky[s] for s in "RMDH"]
+    veky = [bunky[s] for s in VEK_DILY]
     celkem = bunky["věk total"]
     vyplneno = any(b.value not in (None, "") for b in veky)
     if celkem.value in (None, ""):
@@ -124,14 +129,12 @@ def chyby_id(ids):
 
 
 def main():
-    for proud in (sys.stdout, sys.stderr):
-        proud.reconfigure(encoding="utf-8")
+    utf8()
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("soubor", nargs="+", type=Path)
-    p.add_argument("--jmena", type=Path, default=TABULKA_JMEN)
     a = p.parse_args()
-    jmena = nacti_jmena(a.jmena)
+    jmena = Jmena()
 
     celkem_chyb = 0
     for soubor in a.soubor:

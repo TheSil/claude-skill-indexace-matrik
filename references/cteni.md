@@ -1,6 +1,6 @@
 # Pomůcka ke čtení matrik
 
-Obsah: [Termíny](#termíny) · [Data a čísla](#data-a-čísla) · [Záměny písmen](#záměny-písmen) · [Příjmení](#příjmení) · [Obce](#německé-názvy-obcí) · [Rozvržení knih](#rozvržení-knih)
+Obsah: [Termíny](#termíny) · [Povolání a postavení](#povolání-a-postavení) · [Data a čísla](#data-a-čísla) · [Latinské zápisy](#latinské-zápisy) · [Písmo](#písmo) · [Příjmení](#příjmení) · [Rozvržení knih](#rozvržení-knih)
 
 ## Termíny
 
@@ -28,80 +28,84 @@ Obsah: [Termíny](#termíny) · [Data a čísla](#data-a-čísla) · [Záměny p
 | číslo domu | domus nrus | Haus-Nro., Haus Zahl, N. C. | číslo domu, čp. |
 | totéž | idem, eadem, detto, ut supra | detto, do., dto., ebenda | týž, tamtéž |
 
-Usedlosti: Ganzlähner = láník; Halblähner = půlláník; Viertler = čtvrtník; Gärtler = zahradník; Häusler = domkář. Stojí pod jménem otce a nejsou jeho příjmením. `gebohrne`, `geb.` uvozuje rodné příjmení matky, `Eheweib`, `Ehegattin`, `dessen Ehegattin` manželku kmotra.
+- `gebohrne`, `geb.` uvozuje rodné příjmení. `Eheweib`, `Ehegattin`, `dessen Ehegattin` je manželka kmotra.
 
-Stavy a povolání: rusticus / Bauer = sedlák; hortulanus / Gärtner, Chalupner = zahradník, chalupník; inquilinus / Inmann, Hausler = podruh, domkář; molitor / Müller = mlynář; pastor, opilio / Schäfer = pastýř, ovčák; faber / Schmied = kovář; sartor / Schneider = krejčí; miles / Soldat = voják. Pozor, stav zapsaný vedle jména není příjmení – a naopak.
+## Povolání a postavení
+
+- České, latinské i německé názvy jsou v [povolani.csv](povolani.csv). Čtenář opisuje obojí, oddělí se při převodu.
+- `-meister` = mistr, `-gesell` = tovaryš. Mistr se převádí jen na řemeslo (`kovář`), tovaryš celý (`kovářský tovaryš`).
+- `-in` u ženy obvykle znamená manželku (`Müllerin` = manželka mlynáře).
+- Voják jakékoli hodnosti je `voják`. Vlastní povolání má jen vojenský lékař, písař nebo pekař. `Capitaneus` je bez zmínky o vojsku spíš hejtman panství.
+- `pastor` je farář i pastýř, rozhodne souvislost.
 
 ## Data a čísla
 
 - 7bris, 8bris, 9bris, Xbris = září, říjen, listopad, prosinec (ne 7.–10. měsíc).
-- Rok bývá jen v nadpisu nebo v první položce. Platí, dokud se nezmění; u přelomu prosinec/leden ho ověř.
-- Číslice: 1 a 7, 4 a 9, 3 a 5, 0 a 6 se pletou. Porovnej je s daty, která musejí jít po sobě, a s pořadovými čísly.
-- Pořadové číslo záznamu, číslo domu a číslo folia jsou tři různé věci. Číslo domu se v obci mezi záznamy opakuje u stejné rodiny.
-- „½ Jahr“ = 6 měsíců, „5/4 Jahr“ = 15 měsíců (R 1, M 3), „Wochen“ / „neděl“ = týdny.
-- V úmrtích bývá sloupec věku rozdělený na Jahre / Monate / Tage; hlídej, ve kterém číslo stojí.
+- Rok bývá jen v nadpisu nebo u první položky. Platí, dokud se nezmění.
+- Kniha jde podle křtu nebo pohřbu. Datum narození se proto smí o pár dní vrátit.
+- Data 31. 4. nebo 30. 2. neexistují: špatně je den, nebo měsíc.
+- Pletou se 1 a 7, 4 a 9, 3 a 5, 0 a 6. Porovnej je s daty a čísly, která jdou po sobě.
+- Pořadové číslo, číslo domu a číslo folia jsou tři různé věci.
+- Věk latinsky: `an.` = roky, `men.` = měsíce, `heb.` = **týdny**, `die.` = dny, `hor.` = hodiny.
+- `½ Jahr` = 6 měsíců, `5/4 Jahr` = 15 měsíců, `Wochen` a `neděl` = týdny.
+- Sloupec věku bývá rozdělený na Jahre / Monate / Tage. Hlídej, ve kterém číslo stojí.
 
-## Záměny písmen
+## Latinské zápisy
 
-Písaři přepínají mezi kurentem a latinkou i v jednom slově: nadpisy měsíců a křestní jména bývají latinkou, příjmení kurentem. Dlouhé tahy (ſ, h) z vedlejších řádků zasahují do slova, nepočítej je k němu.
+- Koncovka `-us` bývá psaná kličkou podobnou y nebo f: `Josephy`, `Martiny` čti a piš `Josephus`, `Martinus`. V genitivu je `-i`, `-ii`.
+- Jména nech v pádu, ve kterém stojí (`Pauli`). Zkratku rozepiš v pádu, který žádá věta: `filia Joan:` → `Joannis`.
+- Chybí-li `filius`, `filia`: jméno a za ním mužské jméno v genitivu (`Anna Josephi Okřesek`) je dítě toho muže, `vztah: otec`, `vztah_zapis` vynech. Ženské jméno v genitivu = `matka`. Je-li takto zapsaná **žena nad 15 let**, může to být i manželka: vztah `?`.
+- `uxor X` = X je `manzel`. `uxor defuncti X`, `post defunctum X`, `relicta X` = vdova, X je `manzel` se `zemrel: true`. `filius post defunctum X` = X je zemřelý otec.
+- Povolání v genitivu patří muži v genitivu, v 1. pádu hlavní osobě. `vidua civis`: měšťan byl manžel.
+- `virgo`, `puella`, `herula`, `adolescens`, `juvenis`, `caelebs` = svobodný či svobodná. `hon.` samo o stavu neříká nic.
+- `ex`, `oriundus`, `natione` = původ, patří do `obec` osoby. `mortuus in B` = `obec` záznamu je B.
+- `infans mas`, `faemina` určuje pohlaví; z tvaru `baptizatus` ho neodvozuj.
+- `R. D.`, `Pater` u zemřelého nebo svědka: titul vynech, úřad (`capellanus`, `parochus`) patří do `povolani`.
 
-V kurentu si nejdřív najdi u téhož písaře jistá slova (měsíce, hlavičky, častá křestní jména) a podle nich si ověř tvary písmen.
+## Písmo
 
-- **e / n / u / r**: e vypadá jako úzké n; u má nad sebou oblouček.
-- **s (ſ) / f / h / st**: dlouhé ſ bez příčky, f s příčkou, h s kličkou dole i nahoře.
-- **K / R**, **B / L / C**, **J / I / T / F**, **S / G**, **W / M / N**, **V / B** u velkých písmen.
-- **a / o / v**, **c / i**, **k / t / l**, **y / ij**, **tz / z / cz**.
-- Vodorovná čárka nad m, n znamená zdvojení (`Aña` = Anna), zkratková vlnka vynechanou koncovku.
-- Latinské genitivy otců: Joannis = Jan, Francisci = František, Mathiae = Matěj, Jacobi = Jakub.
+- Nejdřív si najdi abecedu písaře v jistých slovech: měsíce, hlavičky, častá křestní jména. Při změně písaře znovu.
+- Písaři střídají kurent a latinku i v jednom slově. Jména bývají latinkou, příjmení kurentem.
+- Dlouhé tahy (ſ, h) z vedlejších řádků ke slovu nepatří.
+- **e / n / u / r**: e vypadá jako úzké n, u má nad sebou oblouček.
+- **ſ / f / h / st**: dlouhé ſ bez příčky, f s příčkou, h s kličkou dole i nahoře.
+- Velká: **K / R**, **B / L / C**, **J / I / T / F**, **S / G**, **W / M / N**, **V / B**.
+- Malá: **a / o / v**, **c / i**, **k / t / l**, **y / ij**, **tz / z / cz**.
+- Čárka nad m, n = zdvojení (`Aña` = Anna). Vlnka = vynechaná koncovka.
+- Vlnka nebo tah na konci řádku může být i jen výplň a vypadá jako n. Porovnej s týmž slovem uprostřed řádku.
 
 ## Příjmení
 
-**Pravopis → moderně.** Německý nebo starý český zápis českých příjmení:
+Pro koordinátora při převodu. Čtenář píše, co vidí.
 
 | zápis | dnes | příklad |
 |---|---|---|
 | w | v | Nowak → Novák |
-| cz, tsch, č | č | Czerny, Tscherny → Černý |
-| rz, rž, rsch | ř | Dworzak → Dvořák, Kowarz → Kovář |
+| cz, tsch | č | Czerny, Tscherny → Černý |
+| rz, rž, rsch | ř | Dworzak → Dvořák |
 | sch, ss, ſſ | š | Duschek → Dušek |
 | g, y (= j) | j | Gelinek → Jelínek |
-| j, y, ey, ei | í, ý, ej | Nowotny → Novotný |
-| k / g, p / b, t / d | podle známého příjmení | Blaha, Plaha → Bláha |
-| au | ou | Hlauschek → Hloušek, Kartaus → Kartous |
-| ey, y na konci | ý | Chytrey → Chytrý |
-| ie, ě, e | ě | Nemetz, Niemecz → Němec |
+| j, y, ey, ei | í, ý, ej | Nowotny, Nowotney → Novotný |
+| k / g, p / b, t / d | podle známého příjmení | Plaha → Bláha |
+| au | ou | Kaukal → Koukal |
+| ie, e | ě | Niemecz → Němec |
 
-Délky samohlásek doplň podle běžné dnešní podoby.
-
-**Odpřechýlení.**
-
-- -owa, -ova, -ová: Nowakowa → Nowak; Hawlowa → Hawel (doplň vypadlé e). Kde není jisté, zda je základ -ek, -ka, nebo -ko (Hálková → Hálek / Hálka), hledej otce, manžela nebo jiný záznam rodiny; jinak zvol běžnější podobu s otazníkem.
-- -á, -a u přídavných jmen: Czerna → Czerny; Horska → Horsky.
-- německé -in: Müllerin → Müller, Nowakin → Nowak.
-- české genitivy a přivlastnění: „dcera Jana Nováka“ → Novák; „syn Nowakuw“ → Nowak.
-
-**Německá příjmení.** Zvol jednu běžnou podobu a tu použij pro všechny varianty v knize (Mayer, Maier, Meyer → Mayer). Německé příjmení nepřekládej (Schneider nezměň na Krejčí) a nepočešťuj, pokud ho sama kniha nepíše česky.
-
-**„Jinak“ / „alias“ / „vulgo“ / „po chalupě“**: do příjmení dej první, druhé do poznámky (`alias Kubát`).
-
-**Konzistence.** Převádí se až po přečtení, všechny podoby najednou v tabulce převodů. Navazuj na podoby zvolené v ní nebo v existujícím xlsx.
-
-## Německé názvy obcí
-
-Doplňuj sem potvrzené dvojice, ať se převádějí stále stejně.
-
-| zápis | dnes | farnost |
-|---|---|---|
-| Kanitz | Kanice | Babice nad Svitavou |
-| Babitz | Babice nad Svitavou | Babice nad Svitavou |
-| Ritzmanitz, Rzitzmanitz | Řícmanice | Babice nad Svitavou |
-| Adamsthal | Adamov | Babice nad Svitavou |
+- Délky samohlásek doplň podle běžné dnešní podoby.
+- **-owa, -ova, -ová:** Nowakowa → Nowak; Hawlowa → Hawel (doplň vypadlé e). Není-li jisté, zda je základ -ek, -ka nebo -ko, hledej otce či manžela, jinak běžnější podoba s otazníkem.
+- **-á, -a** u přídavných jmen: Czerna → Czerny.
+- **-in:** Müllerin → Müller. Pozor na příjmení, která tak končí sama: Martin, Kubin.
+- **-iana, -ianae** (latinsky): Dworzakiana → Dworzak.
+- **-ka:** Nowaczka → Nowak. Pozor: Hruška, Procházka jsou základní tvary.
+- **Pády:** `Nowaki`, „dcera Jana Nováka“, „syn Nowakuw“ → 1. pád.
+- **Německá:** jedna běžná podoba pro všechny varianty (Mayer, Maier, Meyer → Mayer). Nepřekládej (Schneider není Krejčí).
+- **„Jinak“, „alias“, „vulgo“, „po chalupě“:** první do příjmení, druhé do `alias`.
 
 ## Rozvržení knih
 
-- **Do roku 1784** většinou souvislý text latinsky nebo česky, záznam jako odstavec. Čísla domů obvykle nejsou.
-- **Po patentu z roku 1784** předtištěné tabulky, zvláštní oddíl pro každou obec. Obec proto bývá jen v nadpisu oddílu nebo chybí.
-  - Narození: rok, měsíc, den / číslo domu / jméno dítěte / náboženství / pohlaví / manželské – nemanželské / rodiče / kmotři.
-  - Sňatky: datum / číslo domu / ženich (jméno, náboženství, věk, svobodný – vdovec) / nevěsta (totéž) / svědci. Svobodný a vdovec bývají samostatné sloupce, kde písař dělá čárku; sleduj, ve kterém stojí.
+- **Do roku 1784** většinou souvislý text latinsky nebo česky, záznam jako odstavec, čísla domů obvykle nejsou.
+- **Po patentu z roku 1784** předtištěné tabulky a zvláštní oddíl pro každou obec. Obec bývá jen v nadpisu oddílu, nebo chybí.
+  - Narození: datum / číslo domu / jméno / náboženství / pohlaví / manželské – nemanželské / rodiče / kmotři.
+  - Sňatky: datum / číslo domu / ženich / nevěsta / svědci. Svobodný a vdovec bývají samostatné sloupce s čárkou.
   - Úmrtí: datum / číslo domu / jméno / náboženství / pohlaví / věk / nemoc a druh smrti.
-- **19. století** přidává rodiče snoubenců, rodné příjmení matky a prarodiče. Číslo domu v poli rodičů může být jiné než číslo domu události; platí to, které patří k osobě daného sloupce.
+- **19. století** přidává rodiče snoubenců, rodné příjmení matky a prarodiče.
+- Číslo domu patří k osobě, u které stojí. U rodičů může být jiné než u události.

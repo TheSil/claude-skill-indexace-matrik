@@ -1,0 +1,103 @@
+{
+  "format": "matrika-slovnik/1",
+  "farnost": {
+    "id": "lhota",
+    "nazev": "Lhota"
+  },
+  "podoby": [
+    {
+      "druh": "prijmeni",
+      "zapis": "Nowakowa",
+      "orig": "Nowak",
+      "norm": "Novák"
+    },
+    {
+      "druh": "obec",
+      "zapis": "Kanitz",
+      "norm": "Kanice"
+    }
+  ],
+  "ruzne": [
+    {
+      "druh": "prijmeni",
+      "a": "Korber",
+      "b": "Körber"
+    }
+  ],
+  "mista": [
+    {
+      "nazev": "Lhota",
+      "vztah": "farnost"
+    },
+    {
+      "nazev": "Kanice",
+      "zapisy": [
+        "Kanitz"
+      ],
+      "vztah": "okoli",
+      "nadrazene": "okres Brno-venkov"
+    }
+  ],
+  "osoby": [
+    {
+      "id": 1,
+      "jmeno": "Josef",
+      "prijmeni": "Dvořák",
+      "zapisy": [
+        {
+          "jmeno": "Joseph",
+          "prijmeni": "Dworzak"
+        }
+      ],
+      "povolani": [
+        {
+          "nazev": "mlynář",
+          "od": "1785",
+          "do": "1790"
+        }
+      ],
+      "partneri": [
+        {
+          "jmeno": "Barbora"
+        }
+      ],
+      "obec": "Kanice",
+      "doklady": [
+        {
+          "kniha": "lhota-1234",
+          "zaznam": "0012-1",
+          "pole": "kmotri[1]"
+        }
+      ]
+    }
+  ],
+  "zkratky": [
+    {
+      "zkratka": "Eheg.",
+      "vyznam": "Ehegattin"
+    }
+  ],
+  "poznamky": [
+    "mrtvě narozené",
+    "pokřtěno v nouzi",
+    "brzy zemřelo"
+  ],
+  "pisari": [
+    {
+      "kniha": "lhota-1234",
+      "od": "0001",
+      "do": "0040",
+      "jazyk": "němčina",
+      "pismo": "kurent",
+      "popis": "velké B a L skoro stejné"
+    }
+  ],
+  "pravidla": [
+    {
+      "id": 1,
+      "kniha": "lhota-1234",
+      "pravidlo": "Ditto ve sloupci Stand znamená obec, ne povolání",
+      "priklad": "0012-1"
+    }
+  ]
+}

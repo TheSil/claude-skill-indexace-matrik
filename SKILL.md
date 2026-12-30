@@ -1,170 +1,267 @@
 ---
 name: indexace-matrik
-description: Přepis skenů matrik (narození/křty, sňatky, úmrtí) do Excelu s pevnými sloupci. Použij vždy, když uživatel dá sken či snímek matriky nebo farní knihy k přepsání, indexaci či doplnění tabulky.
+description: Přepis skenů matrik (narození/křty, sňatky, úmrtí) do pevného JSON a Excelu. Použij vždy, když uživatel dá sken či snímek matriky nebo farní knihy k přepsání, indexaci či doplnění tabulky.
 ---
 
 # Indexace matrik
 
-Převádíš skeny matrik (latina, němčina, čeština; kurent i humanistické písmo) na tabulku xlsx. Index slouží k vyhledávání osob, takže rozhodují dvě věci: **konzistence** (stejné jméno vždy stejně) a **poctivost** (nejisté čtení je označené otazníkem). Sebejistě vypadající chyba je horší než otazník, protože ji už nikdo nedohledá.
+- Hlavní výstup je **JSON** pevného formátu. Excel je jeden z odvozených výstupů, nic se v něm neopravuje.
+- Rozhoduje **konzistence** (stejné jméno vždy stejně) a **poctivost** (nejisté má otazník). Sebejistá chyba je horší než otazník.
+- Čte se **očima z obrazu, žádné OCR** ani rozpoznávání rukopisu, ani jako nápověda. Python a Pillow jen upravují obraz.
+- **Nejdřív číst, potom převádět.** Čtenář opisuje doslova, převod na dnešní podoby dělá koordinátor najednou pro celou knihu.
+- **Uživatel vidí průběh živě** v `prehled.html`. Chce-li ho, založ ho dřív, než se začne číst.
 
-## Čtení: přímo z obrazu, žádné OCR
+## Co dostane uživatel
 
-Záznamy čti vlastníma očima z obrázku. Nepoužívej OCR ani rozpoznávání rukopisu (Tesseract, EasyOCR, Transkribus apod.), ani jako nápovědu: na kurentu vracejí věrohodně vypadající nesmysly, které pak svádějí čtení. Python a Pillow slouží jen k úpravě obrazu: převod do šedi, výřez, kontrast, zvětšení.
+Vždy tyto soubory, vždy pod těmito jmény, ve složce knihy:
 
-## Nejdřív číst, potom převádět
+| Výstup | K čemu je |
+|---|---|
+| `index_KNIHA.xlsx` | tabulka k prohlížení a práci |
+| `data.json` | úplná data knihy, z nich se dá všechno ostatní vyrobit znovu |
+| `prehled.html`, chtěl-li ho | skeny s výřezy vedle přepisu; potřebuje složku `prehled/` a skeny na svém místě |
+| `slovnik.json` | slovník farnosti pro další knihy |
+| `zprava.md` | co je hotové, co zůstalo nejisté a co se nekontrolovalo |
 
-Práce má dvě oddělené fáze. V **první** jen čteš a zapisuješ přesně to, co je na skenu: `Johann`, `Nowakowa`, `Kanitz`. Ve **druhé** převedeš všechny zapsané podoby na české a moderní najednou pro celou dávku. Má to dva důvody: kdo převádí už při čtení, snadno „přečte“ jméno, které čekal, a tutéž podobu převede pokaždé trochu jinak.
+- Místo `KNIHA` patří `id` z `kniha.json`: `index_lhota-1234.xlsx`. Připojuje-li se k indexu uživatele, je tabulkou jeho soubor.
+- Jen na přání: tabulka v Claude Sheets.
+- Všechno ostatní jsou pracovní soubory. Kromě výřezů je nemaž, jsou potřeba k opravám, ale uživateli je nepředkládej.
+- Do 3 skenů stačí tabulka a `data.json`, zprávu napiš rovnou do odpovědi.
 
-## Co zjistit na začátku
+## Role
 
-Z požadavku a prvního skenu urči:
+- **Koordinátor** jsi ty: připraví knihu, rozdělí skeny, kontroluje, převádí a skládá výstup.
+- **Čtenář** je subagent: čte přidělené skeny podle [references/ctenar.md](references/ctenar.md) a píše jen soubory `cteni/*.json`.
+- **Skeny v souborech na disku a víc než 3:** čtenáře použij vždy, máš-li subagenty k dispozici. Nečekej, až o ně uživatel požádá.
+- Do 3 skenů, nebo když subagenty nemáš, čti sám podle stejných pokynů pro čtenáře.
+- **Online prohlížeč archivu** prochází jen jeden, lidským tempem, žádné hromadné stahování.
+- Paralelně jen **uvnitř jedné knihy**. Další kniha začne, až je předchozí odevzdaná.
 
-- **typ** – narození, sňatky, nebo úmrtí (podle nadpisu, hlavičky a obsahu),
-- **čísla snímků** – externí údaj z archivu. Vyplň je jen tehdy, když je uživatel dá (výčtem, počátečním číslem, nebo potvrzením, že jsou v názvu souboru). Jinak nech sloupec prázdný,
-- **obec a rok**, pokud nejsou na skenu, ale plynou z kontextu knihy či oddílu,
-- **existující xlsx**, do kterého se má připojovat.
+## Soubory knihy
 
-Na chybějící snímek, obec nebo rok se zeptej nejvýš jednou a souhrnně. Práci tím neblokuj: přepisuj a údaj doplň později přes výchozí hodnoty. Hodí se i seznam obcí farnosti, výrazně zpřesní čtení.
+Každá kniha má vlastní novou složku, pojmenovanou podle `id`. Neurčí-li uživatel kde, založ ji v pracovní složce, ne u skenů ani ve skillu. Skripty volej celou cestou.
 
-## Postup
+| Soubor | Kdo píše | Co to je |
+|---|---|---|
+| `slovnik.json` | koordinátor | slovník farnosti, společný všem jejím knihám |
+| `kniha.json` | koordinátor | údaje o knize |
+| `cteni/0001.json`… | čtenář | doslovné čtení, jeden soubor = jeden sken |
+| `postup.json` | skript | kdo co čte, zprávy, fáze; podle něj se dá kdykoli navázat |
+| `prehled.html`, `prehled/` | skript | živý přehled pro uživatele |
+| `prevody.csv` | koordinátor | pracovní tabulka: zápis → dnešní podoba |
+| `data.json` | skript | hlavní JSON knihy |
+| `review.json` | kontrolor | schválení a opravy, přepis nemění |
+| `opravy.csv` | skript | co se ve čtení opravilo, z čeho na co a proč |
+| `index_KNIHA.xlsx` | skript | tabulka odvozená z `data.json` |
+| `zprava.md` | koordinátor | závěrečná zpráva |
 
-Pracuj ve složce pro výstup, ne ve složce skillu; skripty volej celou cestou (`<složka skillu>/scripts/…`, v příkladech zkráceno).
+- Pole a příklady jsou v [references/format.md](references/format.md), vzory v `assets/`.
+- Vlastní pomocné soubory koordinátora patří do `pracovni/`, výřezy každého čtenáře do `vyrezy/jmeno/`.
+- Formát neměň, nepřidávej pole a nevytvářej vlastní podobu výstupu. Co se nevejde, patří do `poznamky`.
 
-1. **Prohlédni celou stranu.** Zjisti rozvržení: kolik stran je na snímku, jaké jsou sloupce, zda záznam běží přes obě strany, kde začíná nový rok nebo obec. Spočítej záznamy na straně.
-2. **Nařež sken na výřezy**, protože celá dvoustrana se při zobrazení zmenší a detaily písma zmizí:
-   ```
-   python scripts/priprav_sken.py CESTA [CESTA...] -o PRACOVNI_SLOZKA
-   ```
-   Přijímá obrázky, PDF i složky. Vytvoří přehled a překrývající se výřezy. Přehled použij na orientaci, přepisuj z výřezů.
-3. **Přečti [references/cteni.md](references/cteni.md)**, pokud je zápis latinsky, německy nebo kurentem. Jsou tam termíny, zkratky, záměny písmen a pravidla pro příjmení.
-4. **Fáze čtení: přepisuj sken po skenu** do samostatných souborů `prepis/0001.jsonl`, `prepis/0002.jsonl`… (pořadí skenu, formát níže). Ukládej po každém skenu, aby se práce neztratila a šlo opravit jediný sken. Drž pořadí záznamů v knize. Jména, příjmení i obce piš tak, jak jsou zapsané, `příjmení (moderně)` vynech.
-5. **Ověř každý sken druhým čtením.** Sedí počet záznamů? Nechybí první a poslední? Nejsou údaje posunuté o řádek? Pak si každé sporné místo (otazníky, neobvyklá příjmení, číslice) otevři zvětšené a v šedi se zvýrazněným inkoustem:
-   ```
-   python scripts/priprav_sken.py sken.jpg -o PRACOVNI_SLOZKA --vyrez 10,40,45,48 --kontrast
-   ```
-   Souřadnice jsou `x0,y0,x1,y1` v procentech celého snímku; rozsah každého výřezu skript vypisuje. Malý sken (strana pod 1500 px) řež na užší výřezy, třeba jen jméno otce. Porovnej slovo s čitelnějším výskytem jinde na snímku, hlavně mezi **kmotry**: rodiče z jednoho záznamu bývají kmotry v jiném, často i s jménem manželky a obcí. Když nejistota trvá, otazník zůstává.
-6. **Fáze převodu.** Až je dávka přečtená a ověřená, nech si vypsat všechny zapsané podoby:
-   ```
-   python scripts/vytvor_xlsx.py prepis --typ narozeni --priprav-prevody prevody.csv
-   ```
-   Vznikne tabulka `druh;zápis;orig;moderně;výskyt`. Známá křestní jména jsou předvyplněná, zbytek doplň: u jmen a obcí jen *moderně*, u příjmení *moderně* a tam, kde je zápis přechýlený, i *orig* (`Nowakowa` → `Nowak`, `Novák`); prázdný *orig* znamená stejný jako zápis. Podoby vidíš pohromadě, takže varianty téhož příjmení sjednoť. Objeví-li se podezřele podobná dvojice, vrať se ke skenu: může to být chyba čtení, tu oprav v přepisu, ne převodem. Otazníky nepřenášej, skript je zachová sám. Po přidání dalších skenů spusť příkaz znovu, vyplněné řádky zůstanou.
+## Každá kniha začíná načisto
 
-   Potom **sestav xlsx** skriptem, nikdy ručně, aby sloupce, vzorce a podbarvení byly vždy stejné:
-   ```
-   python scripts/vytvor_xlsx.py prepis --typ narozeni --prevody prevody.csv -o krty_lhota_1784-1790.xlsx
-   ```
-   `--typ` je `narozeni`, `snatky` nebo `umrti`. `--kontrola` jen ověří data a nic nezapíše. `--pripojit` přidá záznamy do existujícího souboru (viz níže). Více typů může být v jednom sešitu, každý má svůj list.
-7. **Zkontroluj hotový xlsx** a projdi výpis:
-   ```
-   python scripts/zkontroluj_xlsx.py krty_lhota_1784-1790.xlsx
-   ```
-   `CHYBA` znamená porušenou strukturu (sloupce, `id`, vzorec věku, červené pravidlo, číslo uložené jako text) a musí se opravit. `K OVĚŘENÍ` je podezřelý obsah: neznámé křestní jméno, jedno příjmení normalizované různě, rok mimo pořadí. O něm rozhoduje sken, ne skript.
-8. **Nabídni tabulku v Claude Sheets**, pokud jsou k dispozici (typ artefaktu „Sheets“ a konektor Claude Docs): uživatel ji může hned procházet a opravovat vedle konverzace. Postup je v [references/claude-sheets.md](references/claude-sheets.md). Zdrojem je vždy hotový xlsx; nepřepisuj data do buněk ručně. Když Sheets k dispozici nejsou, stačí xlsx.
+- Platí jen to, co uživatel řekl v této konverzaci, a co je ve složce knihy a ve skenech.
+- **Dřívější čtení téže knihy nepoužívej a neotvírej**: pokusné přepisy, tabulky, výsledky ani slovník z nich. Kdo ví, co tam minule vyšlo, čte to znovu, i když to v zápisu není.
+- Nic nepřebírej ani z jiných konverzací a z paměti: údaje o knize, jména, počet čtenářů, jiné volby.
+- **Slovník farnosti z jiné knihy použij**, máš-li ho. Ověř v něm `farnost` a `id` knih v dokladech: je-li mezi nimi tato kniha, pochází z dřívějšího pokusu a nepatří sem.
+- Cokoli dalšího jen tehdy, když na to uživatel sám odkáže („navaž na…“, „porovnej s…“). Vezmi přesně to, nic víc.
+- Je-li ve složce knihy rozdělaná práce a uživatel neřekl, že se má navázat, zeptej se: navázat, nebo číst znovu? Znovu znamená novou složku.
+- Čtenáře spouštěj s čistým kontextem, ne jako kopii této konverzace. Stačí jim vypsané zadání.
 
-Na závěr uživateli stručně napiš: počet záznamů, počet nejistých buněk, zvolené normalizace příjmení, které stojí za kontrolu, a nová křestní jména mimo tabulku.
+## Otázky na začátku
 
-## Navázání na rozdělaný index
+Zeptej se na všechno najednou a **počkej na odpověď**, teprve pak zakládej knihu. Na co už uživatel odpověděl v zadání, na to se neptej. Máš-li nástroj na otázky, použij ho.
 
-Uživatel už může mít index hotový do určitého snímku, vedený ručně nebo z dřívějška. Jeho řádky jsou jeho práce: neměň je, neřaď a nepřepisuj, ani když by podle pravidel výše vypadaly jinak. Najdeš-li v nich chybu, napiš mu ji.
+1. **Čí je to kniha?** Farnost, nebo jiný původce.
+2. **Pod jakým označením se vede?** Obvykle signatura, jinak inventární číslo nebo jiné číslo, podle kterého se dá jednoznačně najít.
+3. **Chceš živý přehled?** Stránka v prohlížeči, kde je vidět průběh a u každého skenu obraz vedle přepisu.
+4. **Kolik čtenářů má číst najednou?** Víc čtenářů = dřív hotovo, ale rychleji se čerpá limit uživatele.
 
-1. Spusť na soubor `zkontroluj_xlsx.py`. Nesedí-li sloupce, domluv se s uživatelem, než budeš pokračovat. Ostatní nálezy ve starých řádcích jen shrň na konci.
-2. Přečti si posledních asi 30 řádků a přehled použitých obcí, příjmení a poznámek. Zjisti, **kde index končí** (snímek, folio, poslední záznam), a **jak je veden**: jakou podobu mají obce a moderní příjmení a jak zní poznámky. Stávající zvyklost má přednost před tím, co bys zvolil sám, jinak se stejná rodina rozpadne na dvě.
-3. První nový sken porovnej s posledními řádky. Je-li strana přepsaná zčásti, pokračuj až za posledním zapsaným záznamem.
-4. Čti a převáděj ve dvou fázích jako jinde. Když při přípravě převodů uvedeš i index, předvyplní se příjmení a obce podle něj. Připoj jen nové přepisy:
-   ```
-   python scripts/vytvor_xlsx.py prepis/0069.jsonl --typ narozeni --priprav-prevody prevody.csv -o index.xlsx
-   python scripts/vytvor_xlsx.py prepis/0069.jsonl --typ narozeni --prevody prevody.csv -o index.xlsx --pripojit
-   ```
-   List se pozná podle hlavičky, ať se jmenuje jakkoli; je-li vhodných víc, vyber ho přes `--list`. Skript pokračuje v `id`, převezme písmo a ohraničení, roztáhne excelovou tabulku, doplní chybějící červené pravidlo a předchozí stav uloží vedle jako `index_zaloha.xlsx` (vždy jen stav před posledním připojením). Soubor nesmí být otevřený v Excelu.
-5. Projdi upozornění: příjmení dosud modernizované jinak, nová obec, snímek, který už v indexu je.
+- U 1 a 2 se nejdřív podívej na název složky, názvy souborů a titulní list. Co z nich plyne, nabídni k potvrzení, sám to nerozhoduj.
+- U 4 zjisti, kolik subagentů smí u uživatele běžet zároveň (popis nástroje, nastavení, tarif). Maximum mu řekni a víc nenabízej. Nejde-li zjistit, přiznej to a nabídni 2, 4 nebo 6. Doporuč 4, nebo maximum, je-li menší. Nechce-li uživatel čtenáře žádné, čti sám.
+- Neví-li uživatel farnost, zjisti ji ze skenů. Neví-li označení, nech `signatura` prázdnou a do `id` dej roky (`lhota-1784-1790`). Obojí uveď ve zprávě.
+- Odporuje-li odpověď tomu, co je na titulním listu, řekni to a nech uživatele rozhodnout.
+- Python a knihovny ověř ještě před otázkami, ať se na případnou instalaci zeptáš zároveň.
+- Otázky 3 a 4 vynech do 3 skenů, 4 také, když subagenty nemáš.
+- Typ záznamů, roky, obsah, jazyk a rozvržení **zjisti sám ze skenů**, na ty se neptej.
+- Navazuješ-li na rozdělanou knihu (`postup.json`), odpovědi jsou v něm a v `kniha.json`.
+- Nemá-li kdo odpovědět (naplánovaný běh), použij, co plyne ze skenů, zapni přehled a dej 4 čtenáře. Napiš to do zprávy.
 
-Vede-li uživatel index v Claude Sheets, připisuj přímo tam, viz [references/claude-sheets.md](references/claude-sheets.md).
+## 1. Příprava knihy
 
-## Šablony pro ruční zápis
+- Ověř, že jde spustit `python` (3.10 a novější) s knihovnami Pillow a openpyxl, u PDF i PyMuPDF. Co chybí, nabídni doinstalovat a počkej na souhlas.
+- Nejde-li Python nainstalovat: čtení do JSON zvládneš i bez něj. Výřezy, kontroly, sestavení a Excel počkají, řekni to uživateli hned. Bez zvětšených výřezů dávej otazník častěji.
+- Do `kniha.json` patří odpovědi uživatele: `farnost` (nebo jiný původce) a `signatura`. `id` = farnost a signatura malými písmeny bez diakritiky (`lhota-1234`), `nazev` pro lidi (`Lhota, sign. 1234, křty 1784–1790`).
+- Url a čísla snímků vyplň, jen když je uživatel dá. Jinak se na ně neptej.
+- Projdi 3–5 skenů z různých míst: rozvržení, sloupce, jazyk, střídání písařů, číslování folií.
+- Ověř čitelnost: přečti tři náhodná příjmení. Nejde-li to hladce, řež strany na víc dílů, v celé knize stejně.
+- Založ `kniha.json` a `slovnik.json` podle vzorů v `assets/`. Ze vzoru slovníku nech jen `poznamky`, ostatní příklady smaž. Má-li farnost slovník z jiné knihy, začni s ním.
+- Do slovníku zapiš místa farnosti a okolí (dobové zápisy do `podoby`), zkratky, písaře a jejich zvláštnosti, pravidla knihy.
+- U více písařů udělej pro každého **vzorník písma**: `--porovnej` nad prvními jistě přečtenými záznamy, uložený do `pracovni/`. K písaři ve slovníku napiš, čím se plete (`k` jako `x`, `p` jako `z`), a cestu ke vzorníku dej čtenářům do `--poznamka`.
+- Má-li kniha jediný sloupec data, zapiš do pravidel, co znamená (křest, pohřeb).
+- Pojmenuj čtení čtyřmístně **v pořadí knihy** (podle folia a data), ne v pořadí, v jakém skeny přišly. Čísla už neměň, jsou součástí id záznamů.
 
-Chce-li uživatel prázdnou tabulku k ručnímu vyplňování, zkopíruj mu `assets/sablona_narozeni.xlsx`, `assets/sablona_snatky.xlsx` nebo `assets/sablona_umrti.xlsx`. Mají hlavičky, červené pravidlo i vzorec věku a záznamy do nich jde i připojit přes `--pripojit`. Vytváří je `vytvor_xlsx.py --sablona`, takže je neupravuj ručně: po změně sloupců ve skriptu je znovu vygeneruj.
+### Postup práce a živý přehled
 
-## Formát přepisu (JSONL)
-
-Na každém řádku jeden objekt. Klíče jsou přesné názvy sloupců; uváděj jen vyplněné. `id` a `věk total` nepiš, doplní je skript. `příjmení (moderně)` uveď, jen když se má v jediném záznamu odchýlit od tabulky převodů. Jasnou zkratku jména rozepiš v jazyce zápisu (`Joh.` u chlapce → `Johann`), aby se při převodu nepletla s jinou. Řádek s `_výchozí` nastaví hodnoty pro všechny následující záznamy v souboru, dokud je další takový řádek nezmění (`null` hodnotu zruší):
-
-```json
-{"_výchozí": {"snímek": 12, "folio": 48, "rok": 1785, "obec": "Lhota"}}
-{"jméno dítěte": "Johann", "příjmení (orig)": "Nowak", "jméno otce": "Mathes", "jméno matky": "Katharina", "číslo domu": 7}
-{"jméno dítěte": "Maria Anna", "příjmení (orig)": "Dworz?k", "jméno otce": "?", "jméno matky": "Anna", "číslo domu": "1?", "poznámka": "dvojče"}
-{"_výchozí": {"folio": 49}}
+```
+python scripts/postup.py zaloz --skeny skeny/ --ctenaru 4 --otevri
+python scripts/postup.py sleduj
 ```
 
-## Společná pravidla
+- `--ctenaru` je počet, který uživatel zvolil; víc jich skript najednou nepustí. Nechce-li přehled, dej místo `--otevri` volbu `--bez-prehledu` a druhý příkaz vynech, ostatní platí stejně.
+- Rozmyslí-li se: `postup.py nastav --ctenaru 6`, `--prehled ano`, `--prehled ne`.
+- První příkaz založí `postup.json` a otevře přehled. Druhý spusť **na pozadí**: obnovuje stránku sám, jak čtenáři ukládají. Uživateli hned řekni, kde `prehled.html` je.
+- Přehled ukazuje průběh, odhad konce, kdo na čem pracuje, a u každého skenu obraz s výřezy vedle přepisu.
+- **Kvůli přehledu nikdo nedělá nic navíc.** Skript si všechno bere ze souborů čtení, které vznikají tak jako tak. Čtenáři o přehledu nevědí.
+- Tvoje jsou jen dva příkazy na úsek: `prirad`, který ti zároveň napíše zadání, a na konci `postup.py zprava "Čtenář 1" "co stojí za zmínku" --hotovo`. Jednotlivé skeny nehlas.
+- Při přechodu na další krok: `postup.py faze kontrola` (`prevod`, `sestaveni`, `navrat`, `vzorek`, `vystupy`, `hotovo`).
+- Nejde-li spustit nic na pozadí, přehled se obnoví při každém z těchto příkazů.
+- **`prehled.html` neupravuj** a vlastní přehled nevyráběj. Je stejný pro všechny knihy, mění se jen data.
+- Po přerušení začni tady: `postup.py` bez příkazu vypíše stav. Přečtené skeny už znovu nepřiděluj.
 
-**Prázdno a otazník**
+## 2. Rozdělení čtenářům
 
-| Situace | Hodnota |
-|---|---|
-| Údaj na skenu není | prázdná buňka (klíč vynech) |
-| Údaj tam je, ale nejde přečíst | `?` |
-| Čitelná je jen část | `Nov?k`, `1?` |
-| Přečteno, ale nejisté | `Novák?` |
+```
+python scripts/postup.py prirad "Čtenář 1" 0001-0008 --poznamka "roky 1764–1766, písař 1"
+```
 
-Koncový otazník kryje i nečitelný konec (`R?`, `2?`). Je-li příčina fyzická, napiš ji do poznámky (`jméno matky zakryté skvrnou`).
+- Skript úsek zapíše a **vypíše hotové zadání**. Předej ho subagentovi celé a beze změny.
+- Nic dalšího k pravidlům nepřidávej. Co platí pro knihu, patří do slovníku, aby to měli všichni stejně.
+- Úsek je souvislý, asi **200 záznamů**: u hustých stran 6–8 skenů, u řídkých 15.
+- **Od začátku pusť plný počet čtenářů, který uživatel zvolil**, všechny naráz. Žádné zkušební kolo s menším počtem. Skončí-li jeden, hned přiděl další úsek, na ostatní nečekej. Méně jich smí být, jen když prostředí dalšího odmítne spustit (řekni to) nebo když už není co přidělit.
+- Nad 100 skenů řekni uživateli po prvních dokončených úsecích odhad celé knihy (záznamy, čas, kolik běhů subagentů). Je to jen informace: čtení běží dál, dokud ho uživatel sám nezastaví.
+- Nové pravidlo zapiš do slovníku s dalším volným `id` a projdi podle něj i hotové skeny. `id` pravidel neměň, čtenáři se na ně odkazují.
 
-Otazník dej vždy, když si umíš představit i jiné rozumné čtení. Nedomýšlej si častější jméno místo toho, co je napsáno. Co ale bezpečně plyne z kontextu, vyplň bez otazníku: folio 49 mezi 48 a 50, rok z nadpisu oddílu, „detto“ / „idem“ / uvozovky z předchozího řádku. Buňky s `?` se v Excelu samy obarví červeně, proto otazník nepoužívej k ničemu jinému, ani v poznámce.
+## 3. Kontrola čtení
 
-Pravidla pro jména, příjmení a obec níže popisují výsledek v xlsx, tedy fázi převodu.
+- Ověř soubory: `python scripts/zkontroluj_json.py cteni --skeny skeny/`. `CHYBA` se vrací čtenáři.
+- Projdi `hlaseni` čtenářů. Rozhodnutí zapiš do slovníku jako pravidlo s příkladem.
+- **Druhé čtení dělá vždy někdo jiný** než první: `postup.py prirad "Čtenář 5" 0001-0008 --ukol druhe`. Aspoň desetina skenů z každého úseku, i prázdné; má-li ověřený úsek víc než jednu chybu na 20 záznamů, celý.
+- Po každém úseku hledej **sebejisté chyby**: `python scripts/hledej.py cteni --podezrele`. Vypíše vzácná příjmení, která se od častého liší písmenem a sedí k nim obec nebo křestní jméno. Rozhoduje obraz, ne četnost.
+- Hlášené záznamy z různých skenů si dej pod sebe: `priprav_sken.py skeny/ -o pracovni/porovnani --zaznamy cteni/ --porovnej 0012-3,0044-1`.
+- Jedno pole opravuj přes `python scripts/oprav.py`, zůstane po něm záznam v `opravy.csv`.
+- Má-li písař součty (na straně, na konci roku), porovnej je s `pocet`.
+- Žádný zápis nemaž ani nevyřazuj. Škrtnutý, zdvojený a nečitelný má `stav_zapisu` s důvodem a do počtu se započítává.
 
-**Křestní jména** jsou jen v normalizované české podobě podle [references/krestni-jmena.csv](references/krestni-jmena.csv) (Johann, Joannes → Jan; Wenzel → Václav). Pohlaví pomáhá rozlišit zkratky. U více jmen normalizuj každé (Franz Xaver → František Xaver). `Marianna` psaná jako jedno slovo je `Marie`; `Maria Anna` psaná jako dvě slova jsou dvě křestní jména, `Marie Anna`. Při čtení proto rozlišuj, zda jde o jedno slovo, nebo dvě. Jméno mimo tabulku převeď na běžnou českou podobu, drž se jí v celé knize a na konci ho uveď uživateli. Schválí-li ho, přidej ho do tabulky na správné místo; řádky jsou seřazené podle prvního sloupce v české abecedě (č za c, ch za h, ř za r…), muži i ženy dohromady.
+## 4. Převod
 
-**Příjmení** jsou dvojí:
-- *(orig)* zachovává zapsaný pravopis (`Nowak`, `Schmidt`, `Dworzak`),
-- *(moderně)* je dnešní česká podoba (`Novák`, `Dvořák`). U německých příjmení jedna zvolená běžná podoba pro všechny varianty v knize (Schmied, Schmidt, Schmid → `Schmidt`).
+```
+python scripts/sestav_json.py cteni --slovnik slovnik.json --priprav-prevody prevody.csv
+```
 
-Obě jsou **vždy nepřechýlená**, stejná pro muže i ženu: `Nowakowa` → orig `Nowak`, moderně `Novák`; `Novotná` → `Novotný`; německé `Müllerin` → `Müller`.
+- Vznikne `druh;zápis;orig;moderně;výskyt;návrh`. Známé podoby jsou předvyplněné ze slovníku a z tabulek.
+- Příjmení a povolání, která tabulky neznají, skript **odhadne** podle pravopisu a označí slovem `návrh`. Projdi je všechna, varianty stojí pod sebou. Co je dobře, tomu značku smaž; zbytek oprav nebo doplň.
+  - Asi polovina odhadů příjmení potřebuje opravu, hlavně délky samohlásek a německá jména.
+  - U ženského tvaru odhadne i mužský `orig`. Ověř ho podle otce nebo manžela.
+- **Jméno:** normalizovaná česká podoba podle [krestni-jmena.csv](references/krestni-jmena.csv). `Johanna` → `Jana`, `Marianna` → `Marie`, dvě slova `Maria Anna` → `Marie Anna`.
+- **Příjmení, moderně:** dnešní česká podoba (`Nowak` → `Novák`). U německých jedna běžná podoba pro všechny varianty (`Schmied`, `Schmid` → `Schmidt`), nepřekládat.
+- **Příjmení, orig:** vyplň, jen když je zápis přechýlený nebo v jiném pádu (`Nowakowa` → `Nowak`). Prázdné = stejné jako zápis.
+- **Příjmení jsou vždy nepřechýlená** a nikdy se nespojují s křestním jménem.
+- **Povolání:** české podstatné jméno malým písmenem (`kovář`). Žena označená povoláním muže: `manželka mlynáře`.
+  - Postavení (domkář, láník, měšťan) zapiš jako `postavení: domkář`, obojí jako `kovář; postavení: domkář`. Do Excelu jde jen povolání, v JSON zůstane obojí.
+  - Voják jakékoli hodnosti je `voják`, bez pluku a jednotky.
+  - `-` dostane jen text, který není ani jedno (omylem opsaná obec).
+  - Nerozumíš-li slovu, dej `?`. Nepřekládej odhadem a nevybírej nejbližší známé.
+- **Obec:** dnešní název, jen když je jistá. Při více možnostech (Újezd, Lhota) nech zápis.
+- `orig` se podle slovníku **nikdy neopravuje**. Zdá-li se čtení chybné, vrať se ke skenu a oprav čtení.
+- Otazník ze zápisu nepřenášej, skript ho zachová. Přidej ho, jen když je nejistý sám převod (`Hálek?`).
 
-**Jméno bez přívlastku = křestní.** Sloupce jako otec, rodič, partner nebo bývalý manžel obsahují jen křestní jméno. Příjmení a křestní jméno nikdy nespojuj do jedné buňky.
+## 5. Sestavení
 
-**Folio** je číslo strany, na které záznam začíná. Nejdřív urči, jak je kniha číslovaná:
-- *po stranách* (čísla jsou i na levých stranách): strana bez čísla je o 1 víc než předchozí, o 1 míň než následující. Levá 48 a pravá bez čísla → 49, bez otazníku.
-- *po listech* (čísla jen na pravých stranách): levá strana je rub předchozího listu. Pravá 48 → levá 47. Písmena r/v nepřidávej, pokud v knize nejsou.
-- Není-li na snímku žádné číslo a neplyne ani ze sousedních snímků, nech prázdné. Otazník dej, jen když si čísla odporují nebo nejde poznat způsob číslování.
+```
+python scripts/sestav_json.py cteni --slovnik slovnik.json --prevody prevody.csv --kniha kniha.json -o data.json --uloz-slovnik
+```
 
-**Obec** piš dnešním českým názvem, jde-li jistě určit, jinak jak je zapsána. V celé knize jednotně. Chybí-li nadpis oddílu, zkus ji odvodit: když jsou rodiče jinde na snímku uvedeni jako kmotři „von Kanitz“, jde o oddíl Kanic. Jedna shoda nestačí; obec odvozenou takto uveď v závěrečné zprávě s důvodem. Obec kmotrů sama o sobě obcí záznamu není.
+- **Podobná dvojice** (Korber / Körber): chybu čtení oprav ve čtení, stejné příjmení sjednoť v převodech, dvě různá potvrď řádkem `dvojice;Korber / Körber;;různá;`.
+- **Možná přehlédnuté písmeno:** podívej se na obraz. Je-li čtení správné, potvrď ho řádkem `dvojice`.
+- **Možná zdvojené zápisy:** stejná osoba a datum na dvou skenech. Rozhodni podle obrazu, zdvojenému dej `stav_zapisu`, nic nemaž.
+- **Datum, rok, chybějící snímek, místo nebo poznámka mimo slovník:** ověř ve skenu, pak oprav nebo doplň slovník.
+- **Obec, která na skenu není:** doplň ji přes `doplnit_obec` v `kniha.json`, jen se dvěma a více shodami (rodiče jsou jinde kmotry „von Kanitz“). V datech má `orig: null`, aby bylo vidět, že je odvozená. Důvod uveď ve zprávě.
+- **Dvojčata:** skript hlídá, že odkazy vedou oběma směry a rodiče i datum sedí. Sourozence na jiném skenu doplň do obou čtení (`"0013-1"`). Hlásí-li stejné rodiče a datum bez odkazu, rozhodni podle obrazu, zda jde o dvojčata, nebo zdvojený zápis.
+- Opravuj čtení, převody a slovník a pak sestav znovu. `data.json` ručně neupravuj.
 
-**Poznámka** je pro věci mimo běžný vzorec. Piš krátce, česky a ustálenými výrazy, ať se v nich dá filtrovat; víc poznámek odděl středníkem: `nemanželské`, `dvojče`, `mrtvě narozené`, `brzy zemřelo`, `pokřtěno v nouzi`, `legitimizováno`, `rozvedený`, `škrtnutý záznam`, `pozdější přípisek: …`, `alias …`. Patří sem i násilná smrt, epidemie a výjimečné postavení (šlechtic, voják, učitel, úředník, tulák). Rutinní údaje vynech, pokud si o ně uživatel neřekne: přesné datum, kmotry, svědky, kněze, rodné příjmení matky, běžná povolání (sedlák, chalupník, podruh, řemeslník, mlynář).
+## Opakující se osoby
 
-Škrtnuté a nedokončené záznamy přepiš také a uveď to v poznámce.
+- Kdo se objevuje víckrát (kmotři, svědci, učitel, rychtář), toho zapiš do `osoby` ve slovníku: stálé `id`, dnešní jméno, povolání s roky, manželka, obec.
+- Výskyty patří do `doklady`: kniha, záznam a pole (`kmotri[1]`). Skript podle nich doplní do dat `osoba_id` a doslovné zápisy do slovníku.
+- Stejné jméno nestačí. Musí sedět ještě manželka (nejlepší znak), povolání nebo obec.
+- Nejistá totožnost má `nejiste: true`. Je to jen odkaz, **záznamy se nikdy neslučují**.
 
-## Sloupce podle typu
+## 6. Návrat k nejistým místům
 
-Pořadí a názvy jsou pevné a hlídá je skript. Každý výstup má všechny sloupce, i úplně prázdné: xlsx, Sheets **i tabulka vypsaná v odpovědi**. Zkrácená tabulka v chatu vypadá, jako by sloupce chyběly i v souboru; když se celá nehodí, nevypisuj žádnou a odkaž na soubor. Nepřidávej ani nepřejmenovávej sloupce; co se nevejde, patří do poznámky.
+Až je přečtená **celá kniha** a slovník obsahuje její jména, místa a osoby, vrať se ke všem otazníkům.
 
-### Narození / křty (`narozeni`)
+```
+python scripts/priprav_sken.py skeny/ -o nejiste --zaznamy data.json --nejiste
+```
 
-`id, snímek, folio, rok, jméno dítěte, příjmení (orig), příjmení (moderně), jméno otce, jméno matky, obec, číslo domu, poznámka`
+- Skript vypíše nejistá pole a vyřízne jejich záznamy. Postup je v [ctenar.md](references/ctenar.md#návrat-k-nejistým-místům), platí i pro tebe.
+- Při větším počtu je rozděl čtenářům, jiným než poprvé: `postup.py prirad "Čtenář 6" 0003,0017 --ukol nejiste`.
+- Pak sestav data znovu. Vyřešená místa pomohou dalším, proto opakuj, dokud otazníků ubývá, nejvýš třikrát.
 
-- *jméno dítěte* – všechna křestní jména, jsou-li uvedena.
-- *příjmení* – příjmení otce. U nemanželského dítěte příjmení matky, otec prázdný (není-li zapsán), v poznámce `nemanželské`.
-- Řádek pod záznamem (`Hebamme …`, `Hebamme dieselbe`) je porodní bába a sloupec „Hat getauft“ křtící kněz, ne rodiče. Datum ve tvaru zlomku (`1/2`) je den narození a den křtu.
-- Prázdný nebo proškrtnutý otec a značka v posledním sloupci „Unehelich“ znamenají nemanželské dítě. Rozporné značky v kolonkách (dívka označená jako chlapec) patří do poznámky.
-- Dvojčata jsou dva záznamy, oba s poznámkou `dvojče`. Písař často označí až druhé dítě, proto se vrať a doplň i první.
+## 7. Vzorek
 
-### Sňatky (`snatky`)
+```
+python scripts/priprav_sken.py skeny/ -o vzorek --zaznamy data.json --vzorek 20
+```
 
-`id, snímek, folio, rok, příjmení (orig) (ž), příjmení (moderně) (ž), jméno (ž), otec (ž), stav (ž), obec (ž), číslo domu (ž), příjmení (orig) (n), příjmení (moderně) (n), jméno (n), rodič (n), stav (n), rodné příjmení (orig) (n), rodné příjmení (moderně) (n), bývalý manžel (n), obec (n), číslo domu (n), obec, číslo domu, poznámka`
+- Skript vybere náhodné záznamy, vypíše je a vyřízne ze skenu. Otevři výřezy a porovnej pole po poli.
+- Chyba ve víc než jednom záznamu z dvaceti = projít celý úsek znovu.
+- Má-li kniha méně než 50 záznamů, stačí pětina, aspoň 5.
 
-(ž) = ženich, (n) = nevěsta.
+## 8. Výstupy
 
-- *stav* – jen `vdovec` / `vdova`. Prázdno znamená svobodný/á, nevypisuj to.
-- *rodič (n)* – otec nevěsty; jen když není uveden, tak matka.
-- U vdovy je *příjmení (n)* po zemřelém manželovi a *rodné příjmení (n)* za svobodna, pokud ho zápis uvádí. U svobodné nevěsty vyplň jen *příjmení (n)*; *rodné příjmení* nech prázdné, neopakuj ho.
-  „Anna, vdova po Janu Novákovi, dcera Martina Dvořáka“ → příjmení `Novák`, rodné příjmení `Dvořák`, rodič `Martin`, bývalý manžel `Jan`, stav `vdova`.
-- *obec* bez přívlastku – obec, ke které zápis přísluší (bývá společná pro knihu nebo oddíl). *číslo domu* bez přívlastku – jen když není jasné, komu z dvojice patří; jinak ho dej k ženichovi či nevěstě.
+```
+python scripts/vytvor_xlsx.py data.json -o index_lhota-1234.xlsx
+python scripts/zkontroluj_xlsx.py index_lhota-1234.xlsx
+```
 
-### Úmrtí / pohřby (`umrti`)
+- Je-li `review.json`, přidej `--review review.json`. Opravy se promítnou jen do výstupu. Záznamy se stavem `vratit` přečti znovu.
+- `CHYBA` = porušená struktura, musí se opravit. `K OVĚŘENÍ` = rozhoduje sken.
+- Kmotři a svědci mají každý vlastní sloupce (jméno, příjmení, povolání). `datum`, `záznam` (id v JSON) a `sken` ukazují, odkud řádek je.
+- Věk zemřelého je jediný sloupec v rocích, spočítaný při exportu (`věk total`: 6 měsíců = 0,5). Roky, měsíce, dny a hodiny zvlášť zůstávají v JSON.
+- Poznámky v tabulce jsou krátké a pro člověka. Podrobnosti (důvod škrtnutí, vzkazy čtenářů) zůstávají v JSON.
+- Tabulka má vždy všechny sloupce, i prázdné, **i když ji vypisuješ v odpovědi**. Nevejde-li se celá, nevypisuj žádnou a odkaž na soubor.
+- Věk ženicha a nevěsty, postavení a příčina úmrtí nemají v tabulce sloupec, zůstávají v JSON.
+- Buňky s `?` červení pravidlo v Excelu. Ručně nic nebarvi.
+- Jsou-li k dispozici Claude Sheets, nabídni tabulku i tam: [references/claude-sheets.md](references/claude-sheets.md).
+- Prázdná tabulka k ručnímu psaní: `assets/sablona_narozeni.xlsx`, `sablona_snatky.xlsx`, `sablona_umrti.xlsx`.
 
-`id, snímek, folio, rok, jméno, příjmení (orig), příjmení (moderně), rodič/partner, R, M, D, H, věk total, obec, číslo domu, místo pohřbení, poznámka`
+## Navázání na rozdělaný index v Excelu
 
-- *rodič/partner* – křestní jméno uvedené osoby. Je-li jich víc, u dítěte a svobodného otec, u vdaných a ovdovělých partner.
-- *R, M, D, H* – roky, měsíce, dny a hodiny věku, jen čísla a jen to, co je zapsáno: „2 roky 3 měsíce“ → R 2, M 3. Převody: půl roku → M 6, ¾ roku → M 9, 3 týdny → D 21. Žádné nuly navíc.
-- *věk total* – počítá vzorec (věk v letech).
-- *místo pohřbení* – jen je-li výslovně uvedeno.
-- Mrtvě narozené dítě: jméno a věk prázdné, v poznámce `mrtvě narozené`.
+- Řádky uživatele neměň, neřaď a nepřepisuj. Najdeš-li v nich chybu, napiš mu ji.
+- Spusť na něj `zkontroluj_xlsx.py`. „Starší index bez sloupců“ je v pořádku, sloupce se doplní samy na konec. Má-li všechny kmotry v jedné buňce, zůstane to tak. Nesedí-li sloupce jinak, domluv se.
+- Přečti posledních 30 řádků: kde index končí a jak je veden. Jeho zvyklost má přednost před pravidly výše.
+- Je-li strana přepsaná zčásti, čti jen chybějící záznamy a do `pocet` dej jen je.
+- Převody předvyplň i z indexu: k `sestav_json.py` přidej `--index index.xlsx`.
+- Připoj jen nové: `python scripts/vytvor_xlsx.py nove.json -o index.xlsx --pripojit`. Pokračuje v `id`, předchozí stav uloží jako `index_zaloha.xlsx`. Soubor nesmí být otevřený v Excelu.
+
+## Před odevzdáním
+
+- [ ] Každý sken má soubor čtení a počet; žádný nechybí ani není dvakrát.
+- [ ] Všechny kontroly prošly bez `CHYBA`, o podobných dvojicích je rozhodnuto.
+- [ ] Po přečtení celé knihy proběhl návrat ke všem otazníkům.
+- [ ] Vzorek je porovnaný s obrazem.
+- [ ] Rámečky výřezů sedí na záznamech.
+- [ ] V převodech nezbyla značka `návrh`, kterou nikdo neviděl.
+- [ ] Pracovní výřezy jsou uklizené (`priprav_sken.py --uklid SLOŽKA` po jednotlivých složkách). Skeny, `cteni/` a `prehled/` zůstávají.
+- [ ] `postup.py faze hotovo`; je-li přehled, ukazuje celou knihu.
+- [ ] Všechny výstupy z oddílu [Co dostane uživatel](#co-dostane-uživatel) existují a jsou z posledního sestavení.
+
+## Předání
+
+Napiš `zprava.md`, česky a stručně, bez technických výrazů. Obsahuje:
+
+- počet skenů a záznamů, prázdné, přefocené a chybějící snímky,
+- kolik otazníků návrat vyřešil a co zůstalo nejisté: snímek, strana, o co jde,
+- převody příjmení, které stojí za kontrolu, a nová křestní jména,
+- odvozené obce s důvodem, škrtnuté, zdvojené a nečitelné zápisy, výsledek vzorku,
+- co se nekontrolovalo.
+
+Potom uživateli výstupy **předej**:
+
+- Vypiš je všechny s odkazem a jednou větou, k čemu jsou. Umíš-li soubory poslat, pošli tabulku a zprávu; přehled, je-li, otevři.
+- K tomu jen to hlavní ze zprávy: počty, kolik je nejistých míst a co má uživatel rozhodnout.
+- Který výstup chybí, řekni výslovně i s důvodem.
+- Po každé pozdější opravě obnov všechny výstupy najednou, ať spolu souhlasí.

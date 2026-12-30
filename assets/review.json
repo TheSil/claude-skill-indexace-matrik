@@ -1,0 +1,21 @@
+{
+  "format": "matrika-review/1",
+  "kniha": "lhota-1234",
+  "polozky": [
+    {
+      "zaznam": "0012-1",
+      "stav": "schvaleno",
+      "kdo": "jméno",
+      "kdy": "2027-01-05"
+    },
+    {
+      "zaznam": "0012-2",
+      "pole": "matka.prijmeni.norm",
+      "stav": "opraveno",
+      "puvodni": "Dvořák?",
+      "nova": "Dvořák",
+      "kdo": "jméno",
+      "kdy": "2027-01-05"
+    }
+  ]
+}

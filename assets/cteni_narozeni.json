@@ -1,0 +1,170 @@
+{
+  "format": "matrika-cteni/1",
+  "sken": {
+    "soubor": "0012.jpg",
+    "snimek": 12,
+    "sirka": 4000,
+    "vyska": 3000
+  },
+  "strany": [
+    {
+      "strana": "vlevo",
+      "folio": "48",
+      "pocet": 1
+    },
+    {
+      "strana": "vpravo",
+      "folio": "49",
+      "pocet": 2
+    }
+  ],
+  "zaznamy": [
+    {
+      "id": 1,
+      "typ": "narozeni",
+      "strana": "vlevo",
+      "folio": "48",
+      "vyrez": [
+        {
+          "x0": 3,
+          "y0": 18,
+          "x1": 49.5,
+          "y1": 31
+        }
+      ],
+      "datum_narozeni": "1785-03-12",
+      "datum_krtu": "1785-03-13",
+      "obec": "Lhota",
+      "cislo_domu": "7",
+      "dite": {
+        "jmeno": "Johann",
+        "pohlavi": "m",
+        "manzelske": true
+      },
+      "otec": {
+        "jmeno": "Mathes",
+        "prijmeni": "Nowak",
+        "povolani": "Schmied"
+      },
+      "matka": {
+        "jmeno": "Katharina",
+        "rodne_prijmeni": "Czernin"
+      },
+      "kmotri": [
+        {
+          "id": 1,
+          "jmeno": "Joseph",
+          "prijmeni": "Dworzak",
+          "povolani": "Müller",
+          "obec": "Kanitz"
+        },
+        {
+          "id": 2,
+          "jmeno": "Barbara",
+          "manzelka_predchoziho": true
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "typ": "narozeni",
+      "strana": "vpravo",
+      "folio": "49",
+      "vyrez": [
+        {
+          "x0": 50.5,
+          "y0": 18,
+          "x1": 97,
+          "y1": 30
+        }
+      ],
+      "datum_narozeni": "1785-03-2?",
+      "obec": "Lhota",
+      "cislo_domu": "1?",
+      "dite": {
+        "jmeno": "Maria Anna",
+        "pohlavi": "z",
+        "manzelske": false
+      },
+      "matka": {
+        "jmeno": "Anna",
+        "prijmeni": "Dworz?kowa"
+      },
+      "kmotri": [
+        {
+          "id": 1,
+          "jmeno": "?"
+        },
+        {
+          "id": 2,
+          "jmeno": "Karolina",
+          "pribuzni": [
+            {
+              "id": 1,
+              "vztah": "manzel",
+              "vztah_zapis": "Ehegattin des",
+              "jmeno": "Thomas",
+              "prijmeni": "Kapusta"
+            }
+          ]
+        }
+      ],
+      "vicercata": {
+        "pocet": 2,
+        "sourozenci": [
+          "3"
+        ],
+        "zapis": "Zwillinge"
+      },
+      "jina_cteni": [
+        {
+          "pole": "matka.prijmeni",
+          "cteni": "Dworzikowa"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "typ": "narozeni",
+      "strana": "vpravo",
+      "folio": "49",
+      "vyrez": [
+        {
+          "x0": 50.5,
+          "y0": 30,
+          "x1": 97,
+          "y1": 41
+        }
+      ],
+      "datum_narozeni": "1785-03-2?",
+      "obec": "Lhota",
+      "cislo_domu": "1?",
+      "dite": {
+        "jmeno": "Theresia",
+        "pohlavi": "z",
+        "manzelske": false
+      },
+      "matka": {
+        "jmeno": "Anna",
+        "prijmeni": "Dworz?kowa"
+      },
+      "kmotri": [
+        {
+          "id": 1,
+          "jmeno": "Karolina",
+          "prijmeni": "Kapustin"
+        }
+      ],
+      "vicercata": {
+        "pocet": 2,
+        "sourozenci": [
+          "2"
+        ],
+        "zapis": "Zwillinge"
+      }
+    }
+  ],
+  "hlaseni": [
+    "Záznam 2: jméno prvního kmotra zakryté skvrnou"
+  ]
+}

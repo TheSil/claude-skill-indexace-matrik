@@ -1,0 +1,66 @@
+{
+  "format": "matrika-cteni/1",
+  "sken": {
+    "soubor": "0044.jpg",
+    "snimek": 44,
+    "sirka": 4000,
+    "vyska": 3000
+  },
+  "strany": [
+    {
+      "strana": "cela",
+      "folio": "22",
+      "pocet": 1
+    }
+  ],
+  "zaznamy": [
+    {
+      "id": 1,
+      "typ": "umrti",
+      "strana": "cela",
+      "folio": "22",
+      "vyrez": [
+        {
+          "x0": 4,
+          "y0": 20,
+          "x1": 96,
+          "y1": 28
+        }
+      ],
+      "datum_umrti": "1791-12-31",
+      "datum_pohrbu": "1792-01-02",
+      "obec": "Lhota",
+      "cislo_domu": "3",
+      "zemrely": {
+        "jmeno": "Anna",
+        "prijmeni": "Nowakowa",
+        "pohlavi": "z",
+        "stav": "vdova",
+        "vek": {
+          "zapis": "62 Jahr 3 Mon.",
+          "roky": 62,
+          "mesice": 3
+        },
+        "pribuzni": [
+          {
+            "id": 1,
+            "vztah": "manzel",
+            "vztah_zapis": "Wittwe nach",
+            "jmeno": "Wenzel",
+            "povolani": "Weber",
+            "zemrel": true
+          },
+          {
+            "id": 2,
+            "vztah": "otec",
+            "vztah_zapis": "Tochter des",
+            "jmeno": "Martin",
+            "prijmeni": "Dworzak",
+            "povolani": "Müller"
+          }
+        ]
+      },
+      "pricina_umrti": "Wassersucht"
+    }
+  ]
+}
