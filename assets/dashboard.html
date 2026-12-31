@@ -261,7 +261,11 @@ const fit=(x,y,w,h,margin)=>{const p=$('canvas'),z=Math.min((p.clientWidth-margi
 const showWhole=()=>{zoomedIn=false;const o=$('image');if(o.naturalWidth)fit(0,0,o.naturalWidth,o.naturalHeight,16)};
 function activate(id,{zoom=false,scroll=false}={}){
  active=id;document.querySelectorAll('[data-record]').forEach(e=>e.classList.toggle('on',e.dataset.record===id));
- if(scroll)document.querySelector(`article[data-record="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'});
+ const a=scroll&&document.querySelector(`article[data-record="${CSS.escape(id)}"]`);
+ if(a){ // the sticky heading must not cover the record; one taller than the panel shows from its top
+  const head=$('transcript-head').offsetHeight,room=Math.min($('transcript').clientHeight,innerHeight)-head;
+  a.style.scrollMarginTop=head+'px';a.scrollIntoView({block:a.offsetHeight>room?'start':'nearest'});
+ }
  const r=data?.records.find(x=>x.id===id),v=r?.crop[0],o=$('image');
  if(zoom&&v&&o.naturalWidth)zoomedIn=true,fit(v.x0/100*o.naturalWidth,v.y0/100*o.naturalHeight,(v.x1-v.x0)/100*o.naturalWidth,(v.y1-v.y0)/100*o.naturalHeight,60);
 }
