@@ -45,7 +45,7 @@ Každá kniha má vlastní novou složku, pojmenovanou podle `id`. Neurčí-li u
 |---|---|---|
 | `dictionary.json` | koordinátor | slovník farnosti, společný všem jejím knihám |
 | `book.json` | koordinátor | údaje o knize |
-| `readings/0001.json`… | čtenář | doslovné čtení, jeden soubor = jeden sken |
+| `readings/0001.json`… | čtenář přes `write_reading.py` | doslovné čtení, jeden soubor = jeden sken |
 | `progress.json` | skript | kdo co čte, zprávy, fáze; podle něj se dá kdykoli navázat |
 | `briefs/` | skript | zadání pro jednotlivé čtenáře |
 | `dashboard.html`, `dashboard/` | skript | živý přehled pro uživatele |
@@ -56,7 +56,7 @@ Každá kniha má vlastní novou složku, pojmenovanou podle `id`. Neurčí-li u
 | `index_KNIHA.xlsx` | skript | tabulka odvozená z `data.json` |
 | `report.md` | koordinátor | závěrečná zpráva |
 
-- Pole a příklady jsou v [references/format.md](references/format.md), vzory v `assets/`.
+- Pole jsou v [references/format.md](references/format.md), zápis čtenářů v [references/lines.md](references/lines.md), vzory v `assets/`.
 - Vlastní pomocné soubory koordinátora patří do `work/`, výřezy každého čtenáře do `crops/reader_1/`.
 - Formát neměň, nepřidávej pole a nevytvářej vlastní podobu výstupu. Co se nevejde, patří do `notes`.
 
@@ -138,7 +138,7 @@ python scripts/progress.py close
 - `close` spusť, až dočtou všichni: ukončí úseky a vypíše nedočtené skeny. Pro jediný úsek stačí `progress.py assign "Čtenář 1" 0001-0004`.
 - **Každý úsek dostane nový čtenář** s novým jménem. V hotovém nepokračuj: nesl by s sebou všechno, co už viděl.
 - Spouštěj typ agenta `register-reader`, je-li v nabídce: začíná s menším kontextem. Jinak obecného agenta a při předání uživateli napiš, že typ nainstaluje zkopírováním `assets/register-reader.md` do `~/.claude/agents/`. Model ani úroveň přemýšlení neměň.
-- Nic dalšího k pravidlům nepřidávej. Co platí pro knihu, patří do slovníku, aby to měli všichni stejně.
+- Co platí pro knihu, patří do slovníku, aby to měli všichni stejně. Pravidlo knihy smí jen doplnit to, co [reader.md](references/reader.md) neřeší, **ne ho změnit**: jinak se knihy nedají spojit.
 - Úsek jsou asi **4 souvislé skeny**; hustých (nad 40 záznamů) 2, téměř prázdných až 8. Stejně u druhého čtení. Delší úsek přeroste čtenářovu paměť, stojí víc a hrozí, že část viděného ztratí.
 - **Od začátku pusť plný počet čtenářů, který uživatel zvolil**, všechny naráz. Žádné zkušební kolo s menším počtem. Méně jich smí být, jen když prostředí dalšího odmítne spustit (řekni to) nebo když už není co přidělit.
 - Nad 100 skenů řekni uživateli po prvních dokončených úsecích odhad celé knihy (záznamy, čas, kolik běhů subagentů: asi jeden na 4 skeny a k tomu druhé čtení a dořešení otazníků). Je to jen informace: čtení běží dál, dokud ho uživatel sám nezastaví.
@@ -167,7 +167,11 @@ python scripts/build_json.py readings --dictionary dictionary.json --prepare-con
   - Asi polovina odhadů příjmení potřebuje opravu, hlavně délky samohlásek a německá jména.
   - U ženského tvaru odhadne i mužský `orig`. Ověř ho podle otce nebo manžela.
 - **Jméno:** normalizovaná česká podoba podle [given-names.csv](references/given-names.csv). `Johanna` → `Jana`, `Marianna` → `Marie`, dvě slova `Maria Anna` → `Marie Anna`.
-- **Příjmení, moderně:** dnešní česká podoba (`Nowak` → `Novák`). U německých jedna běžná podoba pro všechny varianty (`Schmied`, `Schmid` → `Schmidt`), nepřekládat.
+- **Příjmení, moderně:** totéž jméno dnešním pravopisem (`Nowak` → `Novák`), ne jiné známější. Rozhoduj v tomto pořadí, ať každá kniha vyjde stejně:
+  1. Podoba ze slovníku farnosti.
+  2. Měň jen pravopis (`w` → `v`, `cz` → `č`, `rž` → `ř`, `scž` → `šť`). Hlásky nepřidávej ani nevyměňuj, i když je podobné jméno běžnější: `Krutil` není `Kroutil`.
+  3. Délky a háčky, které v zápisu nejsou, doplň podle dnešního běžného tvaru (`Kucera` → `Kučera`). Kolísá-li dnes, nech bez nich.
+  4. Varianty jednoho jména v knize sjednoť na nejčastější (`Schmied`, `Schmid`). Německá nepřekládej.
 - **Příjmení, orig:** vyplň, jen když je zápis přechýlený nebo v jiném pádu (`Nowakowa` → `Nowak`). Prázdné = stejné jako zápis.
 - **Příjmení jsou vždy nepřechýlená** a nikdy se nespojují s křestním jménem.
 - **Povolání:** české podstatné jméno malým písmenem (`kovář`). Žena označená povoláním muže: `manželka mlynáře`.
@@ -175,7 +179,9 @@ python scripts/build_json.py readings --dictionary dictionary.json --prepare-con
   - Voják jakékoli hodnosti je `voják`, bez pluku a jednotky.
   - `-` dostane jen text, který není ani jedno (omylem opsaná obec).
   - Nerozumíš-li slovu, dej `?`. Nepřekládej odhadem a nevybírej nejbližší známé.
-- **Obec:** dnešní název, jen když je jistá. Při více možnostech (Újezd, Lhota) nech zápis.
+- **Obec:** dnešní úřední název, jen když je jistá. Při více možnostech (Újezd, Lhota) nech zápis.
+  - Pravopis názvů **ověř na webu**, ne z paměti; stačí jednou, pak platí `places` ve slovníku. Nejde-li to, napiš do zprávy, že jsou neověřené.
+  - Část obce piš `Lhota – Předměstí`, má-li vlastní běžný název, jen tím.
 - `orig` se podle slovníku **nikdy neopravuje**. Zdá-li se čtení chybné, vrať se ke skenu a oprav čtení.
 - Otazník ze zápisu nepřenášej, skript ho zachová. Přidej ho, jen když je nejistý sám převod (`Hálek?`).
 
@@ -252,7 +258,7 @@ python scripts/check_xlsx.py index_lhota-1234.xlsx
 ## Před odevzdáním
 
 - [ ] Každý sken má soubor čtení a počet; žádný nechybí ani není dvakrát.
-- [ ] Všechny kontroly prošly bez `ERROR`, o podobných dvojicích je rozhodnuto.
+- [ ] Všechny kontroly prošly bez `ERROR`, o podobných dvojicích i možných přehlédnutých písmenech je rozhodnuto.
 - [ ] Po přečtení celé knihy proběhl návrat ke všem otazníkům.
 - [ ] Namátková kontrola proti obrazu proběhla.
 - [ ] Rámečky výřezů sedí na záznamech.

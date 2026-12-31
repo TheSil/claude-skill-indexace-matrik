@@ -1,0 +1,19 @@
+page left | folio 48 | count 1 | x 3-49.5
+#1 birth 18-31 | birth_date 1785-03-12 | baptism_date 1785-03-13 | place Lhota | house_number 7
+child Johann | sex m | legitimate true
+father Mathes / Nowak | occupation Schmied
+mother Katharina | maiden_surname Czernin
+godparent Joseph / Dworzak | occupation Müller | place Kanitz
+godparent Barbara | wife_of_previous
+page right | folio 49 | count 2 | x 50.5-97
+#2 birth 18-30 | birth_date 1785-03-2? | place Lhota | house_number 1? | multiple_birth 2 = Zwillinge | siblings 3
+child Maria Anna | sex f | legitimate false
+mother Anna / Dworz?kowa {Dworzikowa}
+godparent ?
+godparent Karolina
+- husband Thomas / Kapusta | relationship_text Ehegattin des
+#3 birth 30-41 | birth_date 1785-03-2? | place Lhota | house_number 1? | multiple_birth 2 = Zwillinge | siblings 2
+child Theresia | sex f | legitimate false
+mother Anna / Dworz?kowa
+godparent Karolina / Kapustin
+! Záznam 2: jméno prvního kmotra zakryté skvrnou

@@ -44,7 +44,7 @@ PHASES = {"preparation": "Příprava", "reading": "Čtení", "check": "Kontrola 
           "revisit": "Dořešení otazníků", "sample": "Namátková kontrola",
           "outputs": "Excel a zpráva", "done": "Hotovo"}
 UNIT = "záznamů"
-INTRO = {"reading": "Přepiš přidělené skeny do JSON.",
+INTRO = {"reading": "Přepiš přidělené skeny.",
          "second": "Ověř hotová čtení. Četl je někdo jiný, proto čti znovu z obrazu, záznam po "
          "záznamu, a teprve pak porovnej. Postup je v oddílu „Ověření cizího čtení“.",
          "uncertain": "Vrať se k nejistým místům v hotových čteních. Postup je v oddílu "
@@ -768,7 +768,7 @@ def brief_file(u):
 
 
 def instruction(who, file):
-    paths = file, SKILL / "references" / "reader.md", SKILL / "references" / "format.md"
+    paths = file, SKILL / "references" / "reader.md", SKILL / "references" / "lines.md"
     return (f"Jsi {who}. Přečti si celé tyto soubory, všechny v jednom kroku, a řiď se jimi:\n"
             + "\n".join(f"- {c}" for c in paths))
 

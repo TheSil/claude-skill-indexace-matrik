@@ -1,0 +1,9 @@
+page full | folio 15 | count 1 | x 4-96
+#1 marriage 20-34 | date 1790-02-08 | place Lhota
+groom Wenzel / Nowak | occupation Weber | place Kanitz | house_number 12 | marital_status widower | age 34 = 34y
+- father Jakob | occupation Häusler | relationship_text Sohn des seel. | died
+bride Anna / Kowarzowa | maiden_surname Dworzakin | place Lhota | house_number 3 | marital_status widow | age 28 = 28y
+- husband Johann | relationship_text Wittwe nach | died
+- father Martin | occupation Müller | relationship_text Tochter des
+witness Joseph / Czerny | occupation Schulmeister
+witness Franz / Duschek

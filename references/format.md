@@ -1,7 +1,8 @@
 # Formáty JSON
 
 - Závazná jsou schémata: [schema-reading.json](schema-reading.json), [schema-data.json](schema-data.json), [schema-review.json](schema-review.json), [schema-dictionary.json](schema-dictionary.json).
-- Vyplněné vzory jsou v `assets/`. Kopíruj je a přepiš, nevymýšlej vlastní pole.
+- Vyplněné vzory jsou v `assets/`, nevymýšlej vlastní pole.
+- Čtenáři píšou krátké řádky podle [lines.md](lines.md), JSON z nich dělá `write_reading.py`.
 - Kontrola čehokoli z toho: `python scripts/check_json.py SOUBOR`.
 - Nezadané pole se vynechá. Prázdný text ani `null` se nepíše.
 
@@ -17,7 +18,7 @@
 **Příbuzný** je osoba zapsaná u jiné osoby, navíc má `id`, `relationship`, `relationship_text` a případně `marital_status`:
 
 - `relationship` říká, **kým je té, u které stojí**. „Anna, Tochter des Johann“ → u Anny Johann, `father`.
-- Hodnoty, případně s `?`: `father`, `mother`, `husband`, `wife`, `son`, `daughter`, `brother`, `sister`, `grandfather`, `grandmother`, `grandson`, `granddaughter`, `uncle`, `aunt`, `nephew`, `niece`, `son_in_law`, `daughter_in_law`, `father_in_law`, `mother_in_law`, `brother_in_law`, `sister_in_law`, `stepfather`, `stepmother`, `stepson`, `stepdaughter`, `other` (poručník, pěstoun).
+- Hodnoty jsou v [lines.md](lines.md), případně s `?`.
 - `relationship_text` je doslovné znění (`Tochter des`, `Wittwe nach`).
 - Bývalý manžel vdovy je `husband` se `died: true`. Prarodiče dítěte jsou příbuzní otce a matky.
 

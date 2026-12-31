@@ -1,0 +1,5 @@
+page full | folio 22 | count 1 | x 4-96
+#1 death 20-28 | death_date 1791-12-31 | burial_date 1792-01-02 | place Lhota | house_number 3 | cause_of_death Wassersucht
+deceased Anna / Nowakowa | marital_status widow | sex f | age 62 Jahr 3 Mon. = 62y 3m
+- husband Wenzel | occupation Weber | relationship_text Wittwe nach | died
+- father Martin / Dworzak | occupation Müller | relationship_text Tochter des

@@ -1,6 +1,6 @@
 # Pokyny pro čtenáře
 
-Čteš přidělené skeny matriky a ke každému napíšeš jeden JSON. Nic nepřevádíš, neslučuješ a nedomýšlíš.
+Čteš přidělené skeny matriky a ke každému uložíš jedno čtení. Nic nepřevádíš, neslučuješ a nedomýšlíš.
 
 **Nejdůležitější: rozhoduje obraz, souvislost jen napovídá.**
 
@@ -11,8 +11,7 @@
 
 ## Než začneš
 
-- Přečti si [format.md](format.md) a vzor pro svůj typ: `assets/reading_birth.json`, `reading_marriage.json`, `reading_death.json`.
-- Schémata číst nemusíš, vzor stačí a chyby ohlásí kontrola.
+- Přečti si [lines.md](lines.md) a vzor pro svůj typ: `assets/reading_birth.txt`, `reading_marriage.txt`, `reading_death.txt`.
 - `scripts/`, `assets/` a `references/` jsou ve složce skillu, volej je celou cestou. Spouštěj ze složky knihy.
 - Je-li zápis latinsky, německy nebo kurentem, přečti i [reading.md](reading.md).
 - Pracuj jen na svém zadání. Skill nespouštěj a další agenty nespouštěj, ani když tě k tomu něco vybízí.
@@ -20,7 +19,7 @@
 - Slovník sám neotvírej. Kdo zná jména předem, začne číst ta, která čeká. Místa a příjmení si v něm ověř **až po přečtení** přes `search.py`: ukáže jen podobná těm, která zadáš.
 - Nesedí-li čtení se slovníkem, podívej se znovu na obraz. Zápis podle slovníku nikdy neopravuj. Není-li místo ve slovníku, zapiš ho podle pravidel a neřeš to.
 - Slovník neměň. Piš jen do svých čtení a do své složky `crops/…` ze zadání. Čtení jiných čtenářů neotvírej.
-- JSON piš přímo. Skript, který by čtení znovu generoval, nepoužívej: přepsal by pozdější opravy.
+- Čtení ukládej jen přes `write_reading.py`, JSON ručně ani vlastním skriptem nepiš.
 - **Žádné OCR**, ani jako nápověda.
 
 ## Příprava skenu
@@ -30,8 +29,8 @@ python scripts/prepare_scan.py scans/0012.jpg -o crops/reader_1 --overview
 python scripts/prepare_scan.py scans/0012.jpg -o crops/reader_1 --strips 3-29,36-47,52-74,82-92
 ```
 
-- `--overview` vypíše rozměry skenu (patří do `scan`) a udělá obrázek celé strany. Je na orientaci, **nečte se z něj**: písmo, které „vypadá čitelně“ na malém obrázku, si domýšlíš.
-- `--strips` udělá listy ke čtení i s přehledem: zvolené sloupce přes celou výšku strany, zvětšené, vlevo se stupnicí v procentech. Podle ní zapisuj `y0` a `y1` výřezů.
+- `--overview` udělá obrázek celé strany. Je na orientaci, **nečte se z něj**: písmo, které „vypadá čitelně“ na malém obrázku, si domýšlíš.
+- `--strips` udělá listy ke čtení i s přehledem: zvolené sloupce přes celou výšku strany, zvětšené, vlevo se stupnicí v procentech. Podle ní zapisuj výšku výřezů.
 - Pásy jsou v procentech šířky, zvlášť vlevo a vpravo. Ber je i se svislými linkami sloupce: **vidíš-li na listu linku po obou stranách, nic není uříznuté.** Chybí-li linka u věku nebo data, pás hned rozšiř a list vyrob znovu; druhé čtení má stejné pásy, takže by uříznutou číslici už nenašlo. Vynech jen sloupce prázdné, na každém řádku stejné (vyznání) nebo takové, které se nezapisují (kněz). U souvislého textu dej celé strany: `--strips 1-50,50-99`.
 - Jednotlivá sporná slova: `--crop 10,40,18,44 --crop 55,60,63,64 --sheets` (procenta, x0,y0,x1,y1). Výřez dej těsně kolem slova. Velikost zvolí skript, větší už nic nového neukáže.
 - Totéž slovo zvětšuj jen jednou. Není-li jasné ani pak, má otazník.
@@ -46,7 +45,7 @@ S každým krokem se znovu načítá všechno, co už jsi viděl. Čti proto ste
 
 1. **Začátek úseku:** výpis slovníku a `--overview` prvního skenu, k tomu otevři přehled, vzor a `reading.md`. Podle přehledu zvol pásy; na dalších skenech bývají stejné.
 2. **První čtení:** příkaz `--strips …` do `0012a`, otevři listy i přehled. Nejisté slovo si jen poznamenej, nezvětšuj ho: druhé čtení má samo větší písmo.
-3. **Zápis a oba další listy:** jeden příkaz zapíše celý sken 0012, zkontroluje ho a vyrobí listy pro jeho druhé čtení (`--records … --strips …` do `0012b`) i pro první čtení dalšího skenu (`--strips …` do `0013a`). Otevři napřed všechno z `0012b` i s rámečky, pak `0013a`.
+3. **Zápis a oba další listy:** jeden příkaz zapíše celý sken 0012 (`write_reading.py`, sám ho i zkontroluje) a vyrobí listy pro jeho druhé čtení (`--records … --strips …` do `0012b`) i pro první čtení dalšího skenu (`--strips …` do `0013a`). Otevři napřed všechno z `0012b` i s rámečky, pak `0013a`.
 4. **Totéž o sken dál:** jeden příkaz opraví 0012 podle druhého čtení, zapíše 0013 a vyrobí `0013b` a `0014a`. Slova, která ani po druhém čtení nejsou jasná, zvětší všechna najednou do `0012c` (`--crop … --sheets`) a opravíš je v dalším kroku. Takhle pokračuj do konce úseku.
    - Oba skeny drž od sebe: druhé čtení 0012 dokonči celé, než se pustíš do 0013.
 5. **Konec úseku** je jeden příkaz a tím končíš: poslední opravy, znovu výpis pravidel (`--for-reader`), `search.py dictionary.json Oskolio Fegetin` s místy a příjmeními, která chceš ověřit, kontrola a `--clean`. Paměť je tu nejplnější, takže každý krok navíc stojí nejvíc. Celé čtení ani slovník už znovu neprocházej, vrať se jen k tomu, co příkaz ohlásil.
@@ -58,7 +57,7 @@ S každým krokem se znovu načítá všechno, co už jsi viděl. Čti proto ste
 ## Čtení skenu, vždy v tomto pořadí
 
 1. **Nadpis:** rok, měsíc, obec, folio. Co se změnilo od minulého skenu?
-2. **Spočítej záznamy** na každé straně ještě před přepisem → `pages[].count`. Pokračování z minulé strany nepočítej.
+2. **Spočítej záznamy** na každé straně ještě před přepisem → `count`. Pokračování z minulé strany nepočítej.
 3. **Přepisuj** záznam po záznamu shora dolů, v něm sloupec po sloupci až k pravému okraji.
 4. U každé osoby dočti i to, co stojí **za jménem a na druhém řádku**.
 5. Ke každému záznamu zapiš **výřez**: obdélník přes celý záznam, všechny jeho sloupce a řádky, i s nadpisem měsíce nebo roku, stojí-li přímo nad ním.
@@ -111,20 +110,20 @@ python scripts/prepare_scan.py scans/ -o crops/reader_1 --records readings/0012.
 - Údaj ve zdroji není → pole vynech.
 - Je tam, ale nejde přečíst → `?`.
 - Čitelná je jen část → otazník na místě nečitelného: `Nov?k`, `Krziw?`.
-- Přečteno, ale nejisté → otazník na konci: `Nowak?`. Jen když umíš napsat **druhé rozumné čtení**; to dej do `other_readings`.
+- Přečteno, ale nejisté → otazník na konci: `Nowak?`. Jen když umíš napsat **druhé rozumné čtení**: `Nowak? {Nowok}`.
 - Varianta pravopisu, která nemění jméno (`Chytry` / `Chytrey`), otazník nepotřebuje.
 - S nejistým místem se nezdržuj donekonečna. Po dvou čteních a jednom zvětšení nech otazník. Až bude přečtená celá kniha, vrátí se k němu někdo se slovníkem.
-- Otazník patří k jednomu poli, ne k záznamu. Smaže ho jen nový pohled na obraz.
+- Otazník patří k jednomu poli, ne k záznamu. Smaž ho, jen když porovnání s jistým slovem téhož písaře **vyloučilo druhé možné čtení**. Že vidíš podruhé totéž nebo že je to tak i v jiném zápisu, nestačí: stejně ses mohl splést dvakrát.
 
 **Data**
 - Zapiš obě, jsou-li uvedena: narození i křest, úmrtí i pohřeb. Přednost má narození a úmrtí, rok z nich odvodí skript.
 - Má-li kniha jen jeden sloupec data, řekne jeho význam slovník. Chybí-li tam, zeptej se v `remarks` a dej u křtů `baptism_date`, u úmrtí `burial_date`.
 - Tvar `RRRR-MM-DD`, nečitelná číslice nebo neznámý den `?` (`1764-11-??`). Rok ověř u každého nadpisu a na každém přelomu roku.
-- Nesedí-li měsíc v nadpisu se sledem dat, zapiš měsíc podle sledu s `?` na konci, nadepsaný dej do `other_readings` a do `remarks` napiš **jednu** větu za celou stranu.
+- Nesedí-li měsíc v nadpisu se sledem dat, ověř rok a nadpis na sousedních stranách. Sled se smí vrátit: jiný písař nebo nový oddíl. Platí nadpis, s `?`, a do `remarks` patří **jedna** věta za celou stranu.
 - Je-li rok přepsaný nebo nesedí k sousedním foliím, zapiš ten, který plyne z obrazu i ze sledu, s `?` na konci a napiš to do `remarks`.
 
 **Folio**
-- Je-li sken jen jedna strana ze snímku, dej `page: full`; čísla snímku se smějí opakovat, rozliší je folio.
+- Je-li sken jen jedna strana ze snímku, dej `page full`; čísla snímku se smějí opakovat, rozliší je folio.
 - Číslo strany, na které záznam začíná. Chybí-li, odvoď ho ze sousedních stran.
 - Čísla na obou stranách: strana bez čísla je o 1 víc než předchozí. Čísla jen vpravo: levá strana patří k předchozímu listu.
 - Neplyne-li odnikud, pole vynech.
@@ -133,6 +132,7 @@ python scripts/prepare_scan.py scans/ -o crops/reader_1 --records readings/0012.
 - Z nadpisu oddílu nebo ze záznamu. Nadpis platí i pro další strany, dokud nepřijde jiný. Není-li na skenu, pole vynech a do `remarks` napiš, co naznačuje, o kterou jde.
 - `place` záznamu je místo události, `place` u osoby její bydliště nebo původ. Místo za jménem patří osobě, u které stojí, `ambo` a `uterque` oběma.
 - Je-li v zápisu **jediné místo** a neříká se jaké: je-li z farnosti (ve slovníku `parish` nebo `nearby`), patří do `place` záznamu; je-li odjinud, je to původ a patří osobě.
+- Místo napsané **jen jednou** za dvojicí osoba a její rodič nebo manžel (`Anna filia Joannis Nowak de Lhota`) patří oběma. Stejně tak místo mezi řádky svědků nebo u závorky, která je spojuje.
 
 **Povolání**
 - Do `occupation` opiš vše, co stojí u jména nebo ve sloupci „Stand“: řemeslo (`Müller`) i postavení (`Häusler`). Co se použije, rozhodne koordinátor.
@@ -141,21 +141,19 @@ python scripts/prepare_scan.py scans/ -o crops/reader_1 --records readings/0012.
 - Druhé jméno („jinak“, „alias“, „vulgo“, „po chalupě“) → `alias`.
 
 **Příbuzní u osoby**
-- Kdo je v zápisu uveden jen k určení jiné osoby (rodič, bývalý manžel, manžel kmotry), patří do jejích `relatives`, s `id` 1, 2, 3…
-- `relationship` = **kým je příbuzný té, u které stojí**, slovo z [format.md](format.md). `relationship_text` = jak to v zápisu stojí.
-  - „Anna, Tochter des Johann Nowak“ → u Anny Johann, `relationship: father`, `relationship_text: Tochter des`.
-- Není-li vztah řečen, dej `?`. Neodvozuj ho z příjmení ani z věku. Výjimku má latina, viz [reading.md](reading.md#latinské-zápisy).
-- I příbuzný může mít `marital_status`: matka „vidua“ → `marital_status: widow`.
-- `weiland`, `seel.`, `†`, `po neb.` u osoby → `died: true`.
+- Kdo je v zápisu uveden jen k určení jiné osoby (rodič, bývalý manžel, manžel kmotry), stojí pod ní jako příbuzný (`- father …`). Vztah říká, **kým jí je**, `relationship_text` je doslovné znění.
+- Není-li vztah řečen, dej místo něj `?`. Neodvozuj ho z příjmení ani z věku. Výjimku má latina, viz [reading.md](reading.md#latinské-zápisy).
+- I příbuzný může mít `marital_status`: matka „vidua“ → `widow`.
+- `weiland`, `seel.`, `†`, `po neb.` u osoby → `died`.
 
 **Příjmení žen**
 - `surname` = to, které nosí; u vdané a vdovy po muži. `maiden_surname` = za svobodna (`geborne`, `rozená`, `nata`, „Tochter des …“ s příjmením otce ho doplní skript).
 - **Vdova s jediným příjmením**, u kterého není řečeno, že je rodné: bývá po předchozím manželovi. Patří do `surname`, bez otazníku; `maiden_surname` vynech.
-- Vdova má `marital_status: widow`, zemřelý muž je její `husband` se `died: true`.
+- Vdova má `marital_status widow`, zemřelý muž je její `husband` a má `died`.
 
 **Kmotři a svědci**
-- Každý je vlastní položka v pořadí zápisu, s `id` 1, 2, 3…
-- „dessen Ehegattin Barbara“ → `wife_of_previous: true`, příjmení vynech, doplní ho skript.
+- Každý má vlastní řádek, v pořadí zápisu.
+- „dessen Ehegattin Barbara“ → `wife_of_previous`, příjmení vynech, doplní ho skript.
 - „Barbara, Ehegattin des Thomas Kapusta“ → Barbara je kmotra, Thomas její příbuzný `husband`. Sám kmotrem není.
   - „des Thomas Kapusta, Häusler von Kanitz“: povolání patří muži, obec oběma.
 - Úřad nebo řemeslo může mít vlastní `Herr`: „Herr Johan Heß Herr Kastner“ je jeden kmotr s povoláním, ne dva.
@@ -164,41 +162,41 @@ python scripts/prepare_scan.py scans/ -o crops/reader_1 --records readings/0012.
 **Poznámky**
 - Jen věci mimo běžný vzorec a jen v podobách ze slovníku. Krátce a lidsky, čte je uživatel v tabulce. Chybí-li vhodná, navrhni ji v `remarks`.
 - Poznámka nenahrazuje doslovný údaj: `mendicus` patří do `occupation`, i když je ve slovníku poznámka „žebrák“.
-- Pochybnosti o čtení do poznámek nepatří, na ty je `?`, `other_readings` a `remarks`.
+- Pochybnosti o čtení do poznámek nepatří, na ty je `?`, `{…}` a `remarks`.
 - Zdá-li se, že je to člověk odjinud z knihy, napiš to do `remarks` s oběma místy a důvodem (stejná manželka, dům, povolání). Záznamy neslučuj.
 
 **Škrtnutý, zdvojený a nečitelný zápis**
 - Přepiš ho jako každý jiný, co přečíst nejde, má `?`, a započítej ho do `count`.
-- Přidej `entry_state`: `kind` (`crossed_out`, `duplicate`, `illegible`) a krátký `reason`.
+- Přidej `entry_state` s krátkým důvodem.
 
 ## Podle typu
 
 **Narození**
 - `father.surname` = příjmení dítěte. U dítěte ho vyplň, jen když je tam výslovně zapsané jiné.
 - Provdaná matka má obvykle jen `maiden_surname`, svobodná `surname`.
-- Prarodiče dítěte jsou `relatives` otce a matky.
-- Připsané úmrtí dítěte (`† 3. May`), legitimace a podobně → `annotations` se `written` a `date`.
+- Prarodiče dítěte jsou příbuzní otce a matky.
+- Připsané úmrtí dítěte (`† 3. May`), legitimace a podobně → `annotation`.
 - `sex` urči podle jména. Nesouhlasí-li s ním sloupec, napiš to do `remarks`.
 - `legitimate` vyplň, jen když to ze zápisu plyne:
   - `false`: slovo nebo značka „unehelich“, nebo zápis otce neuvádí. Stojí-li místo něj jen značka (`NB`), opiš ji do `remarks`.
   - `true`: „ehelich“ nebo značka v tom sloupci. Jinak pole vynech, i když jsou uvedeni oba rodiče.
 - Datum ve tvaru zlomku `1/2` = narozen 1., pokřtěn 2.
 - **Dvojčata, trojčata:** každé dítě je vlastní záznam, i když stojí v jednom zápisu (stejný výřez, do `count` strany se počítá každé). Všechny mají `multiple_birth`:
-  - `count` dětí, `written` (`Zwillinge`, `gemelli`), `siblings` = čísla ostatních záznamů na skenu (`["3"]`). Odkaz vede vždy oběma směry.
+  - počet dětí, slovo ze zápisu (`Zwillinge`, `gemelli`), `siblings` = čísla ostatních záznamů na skenu. Odkaz vede vždy oběma směry.
   - Říká-li to zápis, ale sourozence na skenu nevidíš, `siblings` vynech a napiš to do `remarks`.
-  - Neříká-li to zápis, ale rodiče i den narození jsou stejní, přidej `uncertain: true`.
+  - Neříká-li to zápis, ale rodiče i den narození jsou stejní, přidej `uncertain`.
 
 **Sňatky**
-- Rodiče a zemřelí manželé jsou `relatives` ženicha a nevěsty.
-- `marital_status` (slova z [format.md](format.md)) bývá jen čárka ve sloupci. `age` zapiš, je-li uveden.
-- „Anna, vdova po Janu Novákovi, dcera Martina Dvořáka“ → `bride` Anna, Novák, rodné Dvořák, `marital_status: widow`; příbuzní Jan `husband`, `died: true`, a Martin `father`.
+- Rodiče a zemřelí manželé jsou příbuzní ženicha a nevěsty.
+- `marital_status` bývá jen čárka ve sloupci. `age` zapiš, je-li uveden.
+- „Anna, vdova po Janu Novákovi, dcera Martina Dvořáka“ → `bride` Anna, Novák, rodné Dvořák, `widow`; příbuzní Jan `husband`, `died`, a Martin `father`.
 
 **Úmrtí**
-- Všichni uvedení příbuzní patří do `deceased.relatives`, i když mají v tabulce vlastní sloupec.
-  - „Wittwe nach Wenzel“ → Wenzel, `husband`, `died: true`; zemřelá má `marital_status: widow`.
+- Všichni uvedení příbuzní patří pod zemřelého, i když mají v tabulce vlastní sloupec.
+  - „Wittwe nach Wenzel“ → Wenzel, `husband`, `died`; zemřelá je `widow`.
   - „hinterläßt die Wittwe Anna“ → Anna, `wife`.
 - `cause_of_death`: nemoc a druh smrti, doslova.
-- `age`: opis do `written`, čísla do `years`, `months`, `days`, `hours`. Půl roku = 6 měsíců, půl měsíce = 15 dní, 3 týdny = 21 dní, půl hodiny = `0.5`. Nejisté číslo je text: `"years": "6?"`.
+- `age`: opis i čísla. Půl roku = `6m`, půl měsíce = `15d`, 3 týdny = `21d`, půl hodiny = `0.5h`.
 - **Dvojčata u úmrtí:** říká-li to zápis (`gemini`, `Zwilling`), dej poznámku `z dvojčat`. Sourozence nehledej, `multiple_birth` tu není. Dvě děti v jednom zápisu jsou dva záznamy.
 - Místo pohřbení (hřbitov, hrobka, kostel) nezapisuj ani nehlas.
 - Mrtvě narozené dítě: jméno a věk vynech, poznámka `mrtvě narozené`.
@@ -215,7 +213,7 @@ python scripts/prepare_scan.py scans/ -o crops/reader_1 --records readings/0012.
 python scripts/correct.py readings 0012-3 "godparents[2].surname" Nowak --reason "první písmeno jako v Nowember"
 ```
 
-- Neshodnete-li se a obraz to nerozhodne, dej otazník a obě možnosti do `other_readings` (`--other`).
+- Neshodnete-li se a obraz to nerozhodne, dej otazník a druhou možnost do `--other`.
 - Zkontroluj i počet záznamů na straně a rámečky.
 
 ## Dořešení otazníků
@@ -231,12 +229,11 @@ Celý úsek naráz, ne po skenech ani po jednom místě. Obrázky i kroky navíc
 5. **Opravy** jedním souborem: `correct.py readings --batch crops/reader_1/fixes.txt`, řádky `record;field;value;reason;other|other`, v důvodu bez středníku. Vlastní skripty nepiš, nápovědu ani zdrojový kód skriptů neotvírej.
 
 - Kandidáta ověř písmeno po písmenu na obrazu a na jiném výskytu od téhož písaře (`--words` s oběma záznamy, celé záznamy `--compare`).
-- Sedí-li obraz i souvislost, oprav to přes `correct.py`: zapiš, co v obrazu je. Otazník i `other_readings` tím zmizí.
-- Mluví-li pro kandidáta jen souvislost, **otazník nech** a kandidáta přidej do `other_readings`.
+- Vyloučil-li obraz druhé čtení, oprav to a do důvodu napiš slovo, se kterým jsi porovnával. Mluví-li pro kandidáta jen slovník, souvislost nebo stejné jméno jinde, **otazník nech** a kandidáta přidej do dalších možných čtení.
 - Naopak: jisté čtení, které slovník zpochybní (jméno v celé knize jediné, podobné častému), ověř stejně.
 
 ## Co vrátit koordinátorovi
 
-- Do `remarks` v JSON: nejistá místa, návrhy pravidel a poznámek, co jsi vynechal a proč.
+- Do `remarks` (řádky `!`): nejistá místa, návrhy pravidel a poznámek, co jsi vynechal a proč.
 - Po posledním skenu smaž své výřezy: `python scripts/prepare_scan.py --clean crops/reader_1`.
 - Na konci nejvýš pár vět: **jen to, co má koordinátor rozhodnout**. Počty, seznam souborů a opravy nevypisuj, jsou ve čteních a v `corrections.csv`. Není-li co rozhodnout, napiš `hotovo`.
