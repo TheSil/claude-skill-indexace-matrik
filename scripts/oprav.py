@@ -11,6 +11,7 @@ import argparse
 import csv
 import datetime
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -43,25 +44,31 @@ def main():
     z = next((x for x in data["zaznamy"] if str(x["id"]) == cislo), None)
     if z is None:
         konec(f"{soubor}: záznam {cislo} tam není")
+    puvodni_chyby = set(zkontroluj_cteni(json.loads(json.dumps(data)))[0])
     bylo = pole_podle_cesty(z, a.pole)
     if isinstance(bylo, (dict, list)) and not a.smaz:
         konec(f"{a.pole} není jednoduchá hodnota, upřesni pole")
     if bylo is None and a.smaz:
         konec(f"{a.pole} v záznamu není")
-    nova = a.hodnota
-    if isinstance(bylo, bool) or nova in ("true", "false"):
-        nova = {"true": True, "false": False}.get(nova, nova)
-    elif isinstance(bylo, int) and nova and nova.isdigit():
-        nova = int(nova)
-    puvodni_chyby = set(zkontroluj_cteni(json.loads(json.dumps(data)))[0])
-    nastav_pole(z, a.pole, nova)
     if a.smaz and a.pole.endswith("]"):
         konec("celou osobu smaž přímo v souboru čtení")
     jina = [j for j in z.pop("jina_cteni", []) if j["pole"] != a.pole]
     jina += [{"pole": a.pole, "cteni": j} for j in a.jina]
     if jina:
         z["jina_cteni"] = jina
-    chyby = [c for c in zkontroluj_cteni(data)[0] if c not in puvodni_chyby]
+
+    # jestli je pole text, číslo, nebo ano/ne, rozhoduje formát, ne dosavadní hodnota
+    moznosti = [a.hodnota]
+    if a.hodnota in ("true", "false"):
+        moznosti = [a.hodnota == "true"]
+    elif re.fullmatch(r"\d+(\.\d+)?", a.hodnota or ""):
+        moznosti.append(float(a.hodnota) if "." in a.hodnota else int(a.hodnota))
+    for nova in moznosti:
+        nastav_pole(z, a.pole, nova)
+        chyby = [c for c in zkontroluj_cteni(json.loads(json.dumps(data)))[0]
+                 if c not in puvodni_chyby]
+        if not chyby:
+            break
     if chyby:
         konec("oprava by porušila formát, nic se nezapsalo:\n  " + "\n  ".join(chyby))
     soubor.write_text(json.dumps(data, ensure_ascii=False, indent=1) + "\n",

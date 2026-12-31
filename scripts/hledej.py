@@ -4,8 +4,10 @@
   python hledej.py data.json Nowak Nowack
   python hledej.py cteni --podezrele
   python hledej.py data.json --zdvojene
+  python hledej.py slovnik.json Oskolio Fegetin
 
-Vstupem je hlavní JSON, nebo složka čtení (pak se porovnávají doslovné zápisy).
+Vstupem je hlavní JSON, složka čtení (pak se porovnávají doslovné zápisy), nebo slovník:
+v něm najde podobná místa a příjmení, nic jiného z něj neukáže.
 """
 import argparse
 import sys
@@ -16,6 +18,7 @@ sys.dont_write_bytecode = True  # nenechávat __pycache__ ve složce skillu
 from matrika import (datum_zaznamu, hruby_klic, klic, konec, lisi_se_pismenem, nacti_json,
                      osoby_cesty, prirozene, soubory_json, utf8, vypis)
 
+SLOVNIK = "matrika-slovnik/1"
 VZACNE, CASTE = 2, 5  # kolikrát je příjmení v knize
 
 
@@ -123,17 +126,35 @@ def podobna(zaznamy, hledane):
                   f"jména: {vycet('jmeno', 5)} | {', '.join(idcka[:6])}{' …' if idcka[6:] else ''}")
 
 
+def ve_slovniku(data, hledane):
+    """Podobná místa a zápisy příjmení ze slovníku."""
+    for slovo in hledane:
+        def sedi(x):
+            return hruby_klic(x) == hruby_klic(slovo) or lisi_se_pismenem(x, slovo)
+        mista = [f"{m['nazev']} ({m.get('vztah', 'vztah neuveden')})" for m in data.get("mista", [])
+                 if any(map(sedi, [m["nazev"], *m.get("zapisy", [])]))]
+        mista += [f"{p['zapis']} → {p['norm']}" for p in data.get("podoby", [])
+                  if p["druh"] == "obec" and sedi(p["zapis"]) and not mista]
+        prijmeni = [f"{p['zapis']} → {p['norm']}" for p in data.get("podoby", [])
+                    if p["druh"] == "prijmeni" and sedi(p["zapis"])]
+        print(f"{slovo}: místa: {', '.join(mista) or 'nic'} | "
+              f"příjmení: {', '.join(prijmeni[:8]) or 'nic'}")
+
+
 def main():
     utf8()
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
-    p.add_argument("vstup", type=Path, help="data.json, nebo složka čtení")
+    p.add_argument("vstup", type=Path, help="data.json, složka čtení, nebo slovnik.json")
     p.add_argument("prijmeni", nargs="*", help="příjmení, ke kterým hledat podobná")
     p.add_argument("--podezrele", action="store_true", help="možná přehlédnutá písmena")
     p.add_argument("--zdvojene", action="store_true", help="stejný zápis na dvou místech")
     a = p.parse_args()
     if not (a.prijmeni or a.podezrele or a.zdvojene):
         konec("zadej příjmení, --podezrele, nebo --zdvojene")
+    if a.vstup.is_file() and (data := nacti_json(a.vstup)[0] or {}).get("format") == SLOVNIK:
+        ve_slovniku(data, a.prijmeni)
+        return
     zaznamy = nacti_zaznamy(a.vstup)
     podobna(zaznamy, a.prijmeni)
     if a.podezrele:

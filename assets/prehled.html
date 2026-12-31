@@ -31,7 +31,7 @@ h1,h2,p{margin:0}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 34px;padding:16px 22px 12px}
 header>div:first-child{flex:1 1 300px}
 h1{font:600 24px/1.15 var(--ui)}
-#faze{margin-top:5px;font-size:14px}#faze b{color:var(--ink)}
+#faze{margin-top:5px;font-size:14px}#faze b{color:var(--ink);white-space:nowrap}#zmena{font-size:13px}
 .cislo{font:600 27px/1 var(--ui);font-variant-numeric:tabular-nums}
 .cislo small{font-size:15px;font-weight:400;color:var(--tise)}
 .cislo+span{display:block;margin-top:5px;font-size:13px;color:var(--tise)}
@@ -118,11 +118,11 @@ dd.maly{font-size:15px}
 </head>
 <body>
 <header>
- <div><h1 id="nazev">Průběh přepisu</h1><p id="faze" class="t">Čekám na data ze složky prehled…</p></div>
- <div><div class="cislo" id="c-sken"></div><span>přečtených skenů</span></div>
+ <div><h1 id="nazev">Průběh přepisu</h1><p id="faze" class="t">Čekám na data ze složky prehled…</p><p id="zmena" class="t"></p></div>
+ <div><div class="cislo" id="c-sken"></div><span id="c-skenp">přečtených skenů</span></div>
  <div><div class="cislo" id="c-zaz"></div><span id="slovo">záznamů</span></div>
  <div><div class="cislo" id="c-nej"></div><span>nejistých údajů</span></div>
- <div><div class="cislo" id="c-cas"></div><span>uplynulo</span></div>
+ <div><div class="cislo" id="c-cas"></div><span id="c-casp">uplynulo</span></div>
  <div><div class="cislo" id="c-zb"></div><span id="c-zbp">do konce čtení</span></div>
 </header>
 <section id="kniha" aria-label="Kniha sken po skenu">
@@ -167,16 +167,18 @@ window.STAV=(d,kdy)=>{const nove=JSON.stringify(d);if(nove===razitko)return;cons
 window.SKEN=d=>{if(d.id!==vybran)return;const stara=data&&data.id===d.id?data:null;data=d;prepis(stara);ramy()};
 
 function kresli(prvni,stare){
- const s=stav.souhrn;
- $('nazev').textContent=stav.kniha;document.title=`${s.precteno}/${s.celkem} – ${stav.kniha}`;
- const klice=Object.keys(stav.fazeNazvy),i=klice.indexOf(stav.faze);
- $('faze').innerHTML=klice.filter(k=>k!=='hotovo'||stav.faze===k).map((k,j)=>j===i?`<b>${esc(stav.fazeNazvy[k])}</b>`:esc(stav.fazeNazvy[k])).join(' → ');
- $('c-sken').innerHTML=`${cislo(s.precteno)} <small>z ${cislo(s.celkem)} · ${s.celkem?Math.floor(100*s.precteno/s.celkem):0} %</small>`;
+ const s=stav.souhrn,pr=stav.prubeh,po=poCteni();
+ $('nazev').textContent=stav.kniha;
+ document.title=po?`${stav.fazeNazvy[stav.faze]}${pr?` ${pr.hotovo}/${pr.celkem}`:''} – ${stav.kniha}`:`${s.precteno}/${s.celkem} – ${stav.kniha}`;
+ const [h,c]=po?pr?[pr.hotovo,pr.celkem]:[]:[s.precteno,s.celkem];
+ $('c-sken').innerHTML=c==null?esc(stav.fazeNazvy[stav.faze]):`${cislo(h)} <small>z ${cislo(c)} · ${c?Math.floor(100*h/c):0} %</small>`;
+ $('c-skenp').textContent=c==null?'právě probíhá':po?pr.co:'přečtených skenů';
+ $('zmena').textContent=stav.zmena&&!stav.konec?`Naposledy zapsáno ${hodin(new Date(stav.zmena[0]))}: ${stav.zmena[1]}`:'';
  $('slovo').textContent=stav.slovo;$('c-zaz').textContent=cislo(s.zaznamu);$('c-nej').textContent=cislo(s.nejiste);
  hrbet();
- $('agenti').innerHTML=stav.agenti.slice().sort((a,b)=>!!a.ukonceno-!!b.ukonceno||b.zadano.localeCompare(a.zadano)).map(a=>{
+ $('agenti').innerHTML=stav.agenti.slice().sort((a,b)=>!!a.ukonceno-!!b.ukonceno||b.zacal-a.zacal||b.zadano.localeCompare(a.zadano)).map(a=>{
   const p=a.ukonceno?100:a.hotovo==null?0:100*a.hotovo/a.celkem;
-  return `<div class="agent${a.ukonceno?' konec':''}"><div class="radek"><b>${esc(a.kdo)}</b><span>${a.ukonceno?'hotovo':a.hotovo==null?'pracuje':a.hotovo+' z '+a.celkem}</span></div>
+  return `<div class="agent${a.ukonceno?' konec':''}"><div class="radek"><b>${esc(a.kdo)}</b><span>${a.ukonceno?'hotovo':!a.zacal?'čeká':a.hotovo==null?'pracuje':a.hotovo+' z '+a.celkem}</span></div>
   <div class="t">${esc(a.ukol)}, skeny ${esc(a.od)}${a.do!==a.od?'–'+esc(a.do):''}</div>
   <div class="pruh"><i style="width:${p}%"></i></div>${a.sken?`<div>čte <button data-sken="${esc(a.sken)}">${esc(a.sken)}</button></div>`:''}
   ${a.zprava?`<p>${esc(a.zprava)}</p>`:''}</div>`}).join('')||'<p class="t" style="padding:10px 0">Zatím nikdo nedostal úsek.</p>';
@@ -200,14 +202,23 @@ const SLOVA={ceka:'čeká na přidělení',prideleno:'přiděleno',cte:'právě 
 const popisek=s=>`${SLOVA[s.stav]}${s.kdo?', '+s.kdo:''}${s.text?', '+s.text:''}${s.nejiste?`, nejistých údajů ${s.nejiste}`:''}`;
 function popis(){const s=stav.skeny.find(x=>x.id===vybran);if(!s)return;
  $('s-id').textContent=s.id;$('s-popis').textContent=(s.folio?`folio ${s.folio} · `:'')+popisek(s)}
+const poCteni=()=>!['priprava','cteni','hotovo'].includes(stav.faze);
 function hodiny(){if(!stav)return;
- const ted=stav.konec?new Date(stav.konec):new Date();
- $('c-cas').textContent=stav.zacatek?doba((ted-new Date(stav.zacatek))/1000):'–';
- const z=stav.souhrn.zbyva;
+ const ted=stav.konec?new Date(stav.konec):new Date(),po=poCteni(),pr=stav.prubeh,zf=stav.fazeZapis;
+ // jak dlouho trval který krok; krok se může opakovat, časy se sečtou
+ const trva={};zf.forEach(([f,od],i)=>trva[f]=(trva[f]||0)+((zf[i+1]?new Date(zf[i+1][1]):ted)-new Date(od))/1000);
+ const klice=Object.keys(stav.fazeNazvy);
+ $('faze').innerHTML=klice.filter(k=>k!=='hotovo'||stav.faze===k).map(k=>{const n=esc(stav.fazeNazvy[k])+(trva[k]!=null&&k!=='hotovo'?' '+doba(trva[k]):'');return k===stav.faze?`<b>${n}</b>`:n}).join(' → ');
+ const celkem=stav.zacatek?doba((ted-new Date(stav.zacatek))/1000):'–',ma=po&&zf.length;
+ $('c-cas').textContent=ma?doba((ted-new Date(zf.at(-1)[1]))/1000):celkem;
+ $('c-casp').textContent=ma?`běží ${stav.fazeNazvy[stav.faze].toLowerCase()}, celkem ${celkem}`:'uplynulo';
+ const z=po?pr?.zbyva:stav.souhrn.zbyva;
  // odhad platí k poslednímu zápisu dat, od té doby ho odpočítávej
- const zb=z==null?null:Math.max(60,z-(Date.now()-new Date(zapsano))/1000);
- $('c-zb').textContent=stav.konec?'hotovo':stav.souhrn.precteno===stav.souhrn.celkem?'přečteno':zb==null?'–':'asi '+doba(zb);
- $('c-zbp').textContent=zb!=null&&!stav.konec?`do konce čtení, kolem ${hodin(new Date(Date.now()+zb*1000))}`:'do konce čtení';
+ const zb=z==null?null:Math.max(60,z-(Date.now()-new Date(po?pr.kdy:zapsano))/1000);
+ $('c-zb').textContent=stav.konec?'hotovo':zb!=null?'asi '+doba(zb):!po&&stav.souhrn.precteno===stav.souhrn.celkem?'přečteno':'–';
+ const ceho=po?'do konce tohoto kroku':'do konce čtení';
+ $('c-zbp').textContent=zb!=null&&!stav.konec?`${ceho}, kolem ${hodin(new Date(Date.now()+zb*1000))}`
+  :po&&pr&&pr.zbyva==null&&pr.hotovo<pr.celkem&&/úsek/.test(pr.co)?'odhad bude po prvním hotovém úseku':ceho;
 }
 
 function otevri(id){

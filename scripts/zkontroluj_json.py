@@ -9,6 +9,7 @@ CHYBA = musí se opravit, K OVĚŘENÍ = podívej se znovu do skenu. Návratový
 """
 import argparse
 import json
+import re
 import sys
 from pathlib import Path
 
@@ -33,20 +34,38 @@ def chyba_rozmeru(data, slozka):
     return []
 
 
+OKOLI = 10  # písaři i z tolika skenů před úsekem a za ním; ruka se mění pozvolna
+
+
+def vypis_pro_ctenare(data, skeny):
+    """Jedna položka na řádek, bez podob, míst a osob: ty by čtení ovlivnily."""
+    cisla = [int(c) for c in re.findall(r"\d+", skeny)]
+    for pole in "pravidla", "pisari", "zkratky", "poznamky":
+        polozky = data.get(pole) or []
+        if pole == "pisari" and cisla:
+            vse = len(polozky)
+            polozky = [x for x in polozky
+                       if any(int(x.get("od") or 0) - OKOLI <= c
+                              <= int(x.get("do") or 10**6) + OKOLI for c in cisla)]
+            pole += f" (z okolí tvých skenů, {len(polozky)} z {vse})"
+        print(f"{pole}:")
+        for x in polozky:
+            print(" ", json.dumps(x, ensure_ascii=False))
+
+
 def main():
     utf8()
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("vstup", nargs="+", help="soubory .json nebo složky")
     p.add_argument("--skeny", type=Path, help="složka se skeny; ověří u čtení i rozměry")
-    p.add_argument("--pro-ctenare", action="store_true",
-                   help="ze slovníku vypsat jen to, co smí čtenář vidět před čtením")
+    p.add_argument("--pro-ctenare", nargs="?", const="", metavar="SKENY",
+                   help="ze slovníku vypsat jen to, co smí čtenář vidět před čtením; "
+                        "se skeny (0012,0013) jen písaře z jejich okolí")
     a = p.parse_args()
-    if a.pro_ctenare:
+    if a.pro_ctenare is not None:
         for soubor in soubory_json(a.vstup):
-            data = nacti_json(soubor)[0] or {}
-            pole = "pravidla", "pisari", "zkratky", "poznamky"
-            print(json.dumps({k: data.get(k) for k in pole}, ensure_ascii=False, indent=1))
+            vypis_pro_ctenare(nacti_json(soubor)[0] or {}, a.pro_ctenare)
         return
     chybne = 0
     for soubor in soubory_json(a.vstup):

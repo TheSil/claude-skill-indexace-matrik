@@ -47,6 +47,7 @@ Každá kniha má vlastní novou složku, pojmenovanou podle `id`. Neurčí-li u
 | `kniha.json` | koordinátor | údaje o knize |
 | `cteni/0001.json`… | čtenář | doslovné čtení, jeden soubor = jeden sken |
 | `postup.json` | skript | kdo co čte, zprávy, fáze; podle něj se dá kdykoli navázat |
+| `zadani/` | skript | zadání pro jednotlivé čtenáře |
 | `prehled.html`, `prehled/` | skript | živý přehled pro uživatele |
 | `prevody.csv` | koordinátor | pracovní tabulka: zápis → dnešní podoba |
 | `data.json` | skript | hlavní JSON knihy |
@@ -109,13 +110,13 @@ python scripts/postup.py zaloz --skeny skeny/ --ctenaru 4 --otevri
 python scripts/postup.py sleduj
 ```
 
-- `--ctenaru` je počet, který uživatel zvolil; víc jich skript najednou nepustí. Nechce-li přehled, dej místo `--otevri` volbu `--bez-prehledu` a druhý příkaz vynech, ostatní platí stejně.
+- `--ctenaru` je počet, který uživatel zvolil. Víc jich najednou nikdy nespouštěj. Nechce-li přehled, dej místo `--otevri` volbu `--bez-prehledu` a druhý příkaz vynech, ostatní platí stejně.
 - Rozmyslí-li se: `postup.py nastav --ctenaru 6`, `--prehled ano`, `--prehled ne`.
 - První příkaz založí `postup.json` a otevře přehled. Druhý spusť **na pozadí**: obnovuje stránku sám, jak čtenáři ukládají. Uživateli hned řekni, kde `prehled.html` je.
-- Přehled ukazuje průběh, odhad konce, kdo na čem pracuje, a u každého skenu obraz s výřezy vedle přepisu.
+- Přehled ukazuje průběh, čas a odhad konce každého kroku, kdo na čem pracuje, a u každého skenu obraz s výřezy vedle přepisu.
 - **Kvůli přehledu nikdo nedělá nic navíc.** Skript si všechno bere ze souborů čtení, které vznikají tak jako tak. Čtenáři o přehledu nevědí.
-- Tvoje jsou jen dva příkazy na úsek: `prirad`, který ti zároveň napíše zadání, a na konci `postup.py zprava "Čtenář 1" "co stojí za zmínku" --hotovo`. Jednotlivé skeny nehlas.
-- Při přechodu na další krok: `postup.py faze kontrola` (`prevod`, `sestaveni`, `navrat`, `vzorek`, `vystupy`, `hotovo`).
+- Tvoje jsou jen příkazy `davka` a `uzavri` na začátku a konci dávky. Jednotlivé skeny ani čtenáře nehlas.
+- **Každý další krok ohlas hned, jak začne**, i když v něm čtenáři nepracují. Od té chvíle uživatel vidí jeho čas: `postup.py faze kontrola` (`prevod`, `sestaveni`, `navrat`, `vzorek`, `vystupy`, `hotovo`).
 - Nejde-li spustit nic na pozadí, přehled se obnoví při každém z těchto příkazů.
 - **`prehled.html` neupravuj** a vlastní přehled nevyráběj. Je stejný pro všechny knihy, mění se jen data.
 - Po přerušení začni tady: `postup.py` bez příkazu vypíše stav. Přečtené skeny už znovu nepřiděluj.
@@ -123,22 +124,30 @@ python scripts/postup.py sleduj
 ## 2. Rozdělení čtenářům
 
 ```
-python scripts/postup.py prirad "Čtenář 1" 0001-0008 --poznamka "roky 1764–1766, písař 1"
+python scripts/postup.py davka 0001-0048 --usek 4 --poznamka "roky 1764–1766, písař 1"
+python scripts/postup.py davka 0049-0096 --druhe 0003,0011,0017
+python scripts/postup.py uzavri
 ```
 
-- Skript úsek zapíše a **vypíše hotové zadání**. Předej ho subagentovi celé a beze změny.
+- `davka` rozdělí skeny na úseky, zadání uloží do `zadani/` a vypíše seznam čtenářů a **krátký text pro subagenta**. Předej ho beze změny, soubory se zadáním sám neotvírej.
+- Rozděl vždy asi 3 úseky na každého souběžného čtenáře. Nové pravidlo ve slovníku tak dostanou už další úseky.
+- **Skončí-li čtenář, spusť jedním krokem dalšího ze seznamu.** Bez komentáře, kontroly a otevírání jeho souborů: `CHYBA` si opravil sám a zbytek zkontroluješ najednou po dávce. Řeš jen to, co ohlásil k rozhodnutí.
+- Dochází-li seznam, připrav další dávku, ať nikdo nečeká. Dej do ní i druhé čtení hotových skenů (`--druhe`).
+- `uzavri` spusť, až dočtou všichni: ukončí úseky a vypíše nedočtené skeny. Pro jediný úsek stačí `postup.py prirad "Čtenář 1" 0001-0004`.
+- **Každý úsek dostane nový čtenář** s novým jménem. V hotovém nepokračuj: nesl by s sebou všechno, co už viděl.
+- Spouštěj typ agenta `ctenar-matrik`, je-li v nabídce: začíná s menším kontextem. Jinak obecného agenta a při předání uživateli napiš, že typ nainstaluje zkopírováním `assets/ctenar-matrik.md` do `~/.claude/agents/`. Model ani úroveň přemýšlení neměň.
 - Nic dalšího k pravidlům nepřidávej. Co platí pro knihu, patří do slovníku, aby to měli všichni stejně.
-- Úsek je souvislý, asi **200 záznamů**: u hustých stran 6–8 skenů, u řídkých 15.
-- **Od začátku pusť plný počet čtenářů, který uživatel zvolil**, všechny naráz. Žádné zkušební kolo s menším počtem. Skončí-li jeden, hned přiděl další úsek, na ostatní nečekej. Méně jich smí být, jen když prostředí dalšího odmítne spustit (řekni to) nebo když už není co přidělit.
-- Nad 100 skenů řekni uživateli po prvních dokončených úsecích odhad celé knihy (záznamy, čas, kolik běhů subagentů). Je to jen informace: čtení běží dál, dokud ho uživatel sám nezastaví.
+- Úsek jsou asi **4 souvislé skeny**; hustých (nad 40 záznamů) 2, téměř prázdných až 8. Stejně u druhého čtení. Delší úsek přeroste čtenářovu paměť, stojí víc a hrozí, že část viděného ztratí.
+- **Od začátku pusť plný počet čtenářů, který uživatel zvolil**, všechny naráz. Žádné zkušební kolo s menším počtem. Méně jich smí být, jen když prostředí dalšího odmítne spustit (řekni to) nebo když už není co přidělit.
+- Nad 100 skenů řekni uživateli po prvních dokončených úsecích odhad celé knihy (záznamy, čas, kolik běhů subagentů: asi jeden na 4 skeny a k tomu druhé čtení a návrat k nejistým). Je to jen informace: čtení běží dál, dokud ho uživatel sám nezastaví.
 - Nové pravidlo zapiš do slovníku s dalším volným `id` a projdi podle něj i hotové skeny. `id` pravidel neměň, čtenáři se na ně odkazují.
 
 ## 3. Kontrola čtení
 
 - Ověř soubory: `python scripts/zkontroluj_json.py cteni --skeny skeny/`. `CHYBA` se vrací čtenáři.
 - Projdi `hlaseni` čtenářů. Rozhodnutí zapiš do slovníku jako pravidlo s příkladem.
-- **Druhé čtení dělá vždy někdo jiný** než první: `postup.py prirad "Čtenář 5" 0001-0008 --ukol druhe`. Aspoň desetina skenů z každého úseku, i prázdné; má-li ověřený úsek víc než jednu chybu na 20 záznamů, celý.
-- Po každém úseku hledej **sebejisté chyby**: `python scripts/hledej.py cteni --podezrele`. Vypíše vzácná příjmení, která se od častého liší písmenem a sedí k nim obec nebo křestní jméno. Rozhoduje obraz, ne četnost.
+- **Druhé čtení dělá vždy někdo jiný** než první: `postup.py davka --druhe 0003,0011`. Aspoň desetina skenů z každého úseku, i prázdné; má-li ověřený úsek víc než jednu chybu na 20 záznamů, celý. Skeny z více úseků skript spojí do zadání asi po 100 záznamech.
+- Po každé dávce hledej **sebejisté chyby**: `python scripts/hledej.py cteni --podezrele`. Vypíše vzácná příjmení, která se od častého liší písmenem a sedí k nim obec nebo křestní jméno. Rozhoduje obraz, ne četnost.
 - Hlášené záznamy z různých skenů si dej pod sebe: `priprav_sken.py skeny/ -o pracovni/porovnani --zaznamy cteni/ --porovnej 0012-3,0044-1`.
 - Jedno pole opravuj přes `python scripts/oprav.py`, zůstane po něm záznam v `opravy.csv`.
 - Má-li písař součty (na straně, na konci roku), porovnej je s `pocet`.
@@ -193,11 +202,11 @@ python scripts/sestav_json.py cteni --slovnik slovnik.json --prevody prevody.csv
 Až je přečtená **celá kniha** a slovník obsahuje její jména, místa a osoby, vrať se ke všem otazníkům.
 
 ```
-python scripts/priprav_sken.py skeny/ -o nejiste --zaznamy data.json --nejiste
+python scripts/priprav_sken.py skeny/ -o nejiste --zaznamy data.json --nejiste --list
 ```
 
 - Skript vypíše nejistá pole a vyřízne jejich záznamy. Postup je v [ctenar.md](references/ctenar.md#návrat-k-nejistým-místům), platí i pro tebe.
-- Při větším počtu je rozděl čtenářům, jiným než poprvé: `postup.py prirad "Čtenář 6" 0003,0017 --ukol nejiste`.
+- Při větším počtu je rozděl čtenářům, jiným než poprvé: `postup.py davka --nejiste 0001-0345`. Skript vybere skeny s otazníky a dá nejvýš asi 50 polí na čtenáře.
 - Pak sestav data znovu. Vyřešená místa pomohou dalším, proto opakuj, dokud otazníků ubývá, nejvýš třikrát.
 
 ## 7. Vzorek

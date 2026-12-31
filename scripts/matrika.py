@@ -406,6 +406,10 @@ def zkontroluj_cteni(data):
                 overit.append(f"záznamy {a['id']} a {b['id']}: výřezy se z větší části překrývají")
             elif sirka > 0 and y["y0"] + y["y1"] < x["y0"] + x["y1"]:
                 overit.append(f"záznamy {a['id']} a {b['id']}: výřezy jdou proti pořadí")
+    hacky = sorted(set(re.findall(r"\w*(?:čz|řz)\w*", json.dumps(zaznamy, ensure_ascii=False),
+                                  re.IGNORECASE)))
+    if hacky:
+        overit.append("znaménko nad cz, rz patří druhému písmenu (cž, rž): " + ", ".join(hacky))
     return chyby, overit + zkontroluj_sled([(f"záznam {z['id']}", z) for z in zaznamy])
 
 
