@@ -1,0 +1,918 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Reading of one scan (register-reading/1)",
+  "description": "Written by a reader. Texts are literal, not converted.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "format",
+    "scan",
+    "pages",
+    "records"
+  ],
+  "properties": {
+    "format": {
+      "const": "register-reading/1"
+    },
+    "scan": {
+      "$ref": "#/$defs/scan"
+    },
+    "pages": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/page"
+      },
+      "minItems": 1,
+      "maxItems": 2
+    },
+    "reason": {
+      "$ref": "#/$defs/text",
+      "description": "required when the count is 0: empty page, a repeated photo of image 14"
+    },
+    "records": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/record"
+      }
+    },
+    "remarks": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/text"
+      },
+      "description": "messages for the coordinator: uncertain places, new rules, what is left out"
+    }
+  },
+  "$defs": {
+    "text": {
+      "type": "string",
+      "pattern": "^\\S(.*\\S)?$"
+    },
+    "date": {
+      "type": "string",
+      "pattern": "^[0-9?]{4}(-[0-9?]{2}(-[0-9?]{2})?)?\\??$",
+      "description": "YYYY-MM-DD, YYYY-MM or YYYY; illegible digit = ?, uncertain as a whole = ? at the end"
+    },
+    "number": {
+      "type": [
+        "integer",
+        "string"
+      ],
+      "minimum": 0,
+      "pattern": "^[0-9?]*\\?[0-9?]*$",
+      "description": "number; text only with a question mark (\"1?\")"
+    },
+    "crop": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "x0",
+        "y0",
+        "x1",
+        "y1"
+      ],
+      "properties": {
+        "x0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y0": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "x1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "y1": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "scan": {
+          "$ref": "#/$defs/text",
+          "description": "only when a part of the record lies on another scan: its file"
+        }
+      },
+      "description": "rectangle in percent of the original scan's width and height, from the top left corner"
+    },
+    "person": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "given_name": {
+          "$ref": "#/$defs/text"
+        },
+        "surname": {
+          "$ref": "#/$defs/text"
+        },
+        "maiden_surname": {
+          "$ref": "#/$defs/text",
+          "description": "surname before marriage of a married woman or a widow"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "otherwise, vulgo, house name: the other name, literally"
+        },
+        "occupation": {
+          "$ref": "#/$defs/text",
+          "description": "both occupation and status, literally everything written with the person"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "died": {
+          "const": true,
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
+        },
+        "relatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relative"
+          },
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
+        }
+      },
+      "minProperties": 1
+    },
+    "participant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "permanent number of the person in the list; never renumbered"
+        },
+        "given_name": {
+          "$ref": "#/$defs/text"
+        },
+        "surname": {
+          "$ref": "#/$defs/text"
+        },
+        "maiden_surname": {
+          "$ref": "#/$defs/text",
+          "description": "surname before marriage of a married woman or a widow"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "otherwise, vulgo, house name: the other name, literally"
+        },
+        "occupation": {
+          "$ref": "#/$defs/text",
+          "description": "both occupation and status, literally everything written with the person"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "died": {
+          "const": true,
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
+        },
+        "relatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relative"
+          },
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
+        },
+        "wife_of_previous": {
+          "const": true,
+          "description": "\"dessen Ehegattin\": wife of the person one line above; the script fills in a missing surname"
+        }
+      },
+      "minProperties": 2
+    },
+    "person_with_marital_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "given_name": {
+          "$ref": "#/$defs/text"
+        },
+        "surname": {
+          "$ref": "#/$defs/text"
+        },
+        "maiden_surname": {
+          "$ref": "#/$defs/text",
+          "description": "surname before marriage of a married woman or a widow"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "otherwise, vulgo, house name: the other name, literally"
+        },
+        "occupation": {
+          "$ref": "#/$defs/text",
+          "description": "both occupation and status, literally everything written with the person"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "died": {
+          "const": true,
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
+        },
+        "relatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relative"
+          },
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
+        },
+        "marital_status": {
+          "type": "string",
+          "pattern": "^((single|married_man|married_woman|widower|widow|divorced)\\??|\\?)$"
+        },
+        "age": {
+          "$ref": "#/$defs/age"
+        }
+      },
+      "minProperties": 1
+    },
+    "age": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "written": {
+          "$ref": "#/$defs/text"
+        },
+        "years": {
+          "$ref": "#/$defs/number"
+        },
+        "months": {
+          "$ref": "#/$defs/number"
+        },
+        "days": {
+          "$ref": "#/$defs/number"
+        },
+        "hours": {
+          "type": [
+            "number",
+            "string"
+          ],
+          "minimum": 0,
+          "pattern": "^[0-9?]*\\?[0-9?]*$",
+          "description": "fractions too: half an hour = 0.5"
+        }
+      },
+      "minProperties": 1
+    },
+    "deceased": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "given_name": {
+          "$ref": "#/$defs/text"
+        },
+        "surname": {
+          "$ref": "#/$defs/text"
+        },
+        "maiden_surname": {
+          "$ref": "#/$defs/text",
+          "description": "surname before marriage of a married woman or a widow"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "otherwise, vulgo, house name: the other name, literally"
+        },
+        "occupation": {
+          "$ref": "#/$defs/text",
+          "description": "both occupation and status, literally everything written with the person"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "died": {
+          "const": true,
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
+        },
+        "relatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relative"
+          },
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
+        },
+        "marital_status": {
+          "type": "string",
+          "pattern": "^((single|married_man|married_woman|widower|widow|divorced)\\??|\\?)$"
+        },
+        "age": {
+          "$ref": "#/$defs/age"
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        }
+      },
+      "minProperties": 1
+    },
+    "relative": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "relationship"
+      ],
+      "properties": {
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "permanent number of the person in the list; never renumbered"
+        },
+        "relationship": {
+          "type": "string",
+          "pattern": "^((father|mother|husband|wife|son|daughter|brother|sister|grandfather|grandmother|grandson|granddaughter|uncle|aunt|nephew|niece|son_in_law|daughter_in_law|father_in_law|mother_in_law|brother_in_law|sister_in_law|stepfather|stepmother|stepson|stepdaughter|other)\\??|\\?)$",
+          "description": "what this person is to the one they are written with (father, mother, husband, wife, son, daughter, brother, sister, grandfather, grandmother, grandson, granddaughter, uncle, aunt, nephew, niece, son_in_law, daughter_in_law, father_in_law, mother_in_law, brother_in_law, sister_in_law, stepfather, stepmother, stepson, stepdaughter, other); in \"Tochter des Johann\", Johann is father"
+        },
+        "relationship_text": {
+          "$ref": "#/$defs/text",
+          "description": "literal words about the relationship: \"Tochter des\", \"hinterl. Wittwe\"; required with other"
+        },
+        "given_name": {
+          "$ref": "#/$defs/text"
+        },
+        "surname": {
+          "$ref": "#/$defs/text"
+        },
+        "maiden_surname": {
+          "$ref": "#/$defs/text",
+          "description": "surname before marriage of a married woman or a widow"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "otherwise, vulgo, house name: the other name, literally"
+        },
+        "occupation": {
+          "$ref": "#/$defs/text",
+          "description": "both occupation and status, literally everything written with the person"
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "died": {
+          "const": true,
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
+        },
+        "relatives": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/relative"
+          },
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
+        },
+        "marital_status": {
+          "type": "string",
+          "pattern": "^((single|married_man|married_woman|widower|widow|divorced)\\??|\\?)$"
+        }
+      },
+      "minProperties": 3
+    },
+    "child": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "given_name": {
+          "$ref": "#/$defs/text"
+        },
+        "surname": {
+          "$ref": "#/$defs/text"
+        },
+        "alias": {
+          "$ref": "#/$defs/text",
+          "description": "otherwise, vulgo, house name: the other name, literally"
+        },
+        "sex": {
+          "enum": [
+            "m",
+            "f"
+          ]
+        },
+        "legitimate": {
+          "type": "boolean"
+        }
+      }
+    },
+    "birth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "page",
+        "crop",
+        "child"
+      ],
+      "properties": {
+        "type": {
+          "const": "birth"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "permanent number of the record on the scan; an inserted record gets the next free one, never renumbered; the order is given by the order in the array"
+        },
+        "page": {
+          "enum": [
+            "left",
+            "right",
+            "full"
+          ],
+          "description": "full = a scan with a single page"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "crop": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crop"
+          },
+          "minItems": 1
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "entry_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "crossed_out",
+                "duplicate",
+                "illegible"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "only for an unusual entry; it does count towards the page's total"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "written"
+            ],
+            "properties": {
+              "written": {
+                "$ref": "#/$defs/text"
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          },
+          "description": "added later: death of the child (†), legitimation, marriage; written literally, date of the event"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "other_readings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "reading"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+                "description": "path to the uncertain field, person's id in brackets: father.surname, godparents[1].surname, groom.relatives[2].given_name"
+              },
+              "reading": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "birth_date": {
+          "$ref": "#/$defs/date"
+        },
+        "baptism_date": {
+          "$ref": "#/$defs/date"
+        },
+        "child": {
+          "$ref": "#/$defs/child"
+        },
+        "father": {
+          "$ref": "#/$defs/person"
+        },
+        "mother": {
+          "$ref": "#/$defs/person"
+        },
+        "godparents": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/participant"
+          }
+        },
+        "multiple_birth": {
+          "$ref": "#/$defs/multiple_birth"
+        }
+      }
+    },
+    "marriage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "page",
+        "crop",
+        "groom",
+        "bride"
+      ],
+      "properties": {
+        "type": {
+          "const": "marriage"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "permanent number of the record on the scan; an inserted record gets the next free one, never renumbered; the order is given by the order in the array"
+        },
+        "page": {
+          "enum": [
+            "left",
+            "right",
+            "full"
+          ],
+          "description": "full = a scan with a single page"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "crop": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crop"
+          },
+          "minItems": 1
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "entry_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "crossed_out",
+                "duplicate",
+                "illegible"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "only for an unusual entry; it does count towards the page's total"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "written"
+            ],
+            "properties": {
+              "written": {
+                "$ref": "#/$defs/text"
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          },
+          "description": "added later: death of the child (†), legitimation, marriage; written literally, date of the event"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "other_readings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "reading"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+                "description": "path to the uncertain field, person's id in brackets: father.surname, godparents[1].surname, groom.relatives[2].given_name"
+              },
+              "reading": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "date": {
+          "$ref": "#/$defs/date"
+        },
+        "groom": {
+          "$ref": "#/$defs/person_with_marital_status"
+        },
+        "bride": {
+          "$ref": "#/$defs/person_with_marital_status"
+        },
+        "witnesses": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/participant"
+          }
+        }
+      }
+    },
+    "death": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "type",
+        "page",
+        "crop",
+        "deceased"
+      ],
+      "properties": {
+        "type": {
+          "const": "death"
+        },
+        "id": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "permanent number of the record on the scan; an inserted record gets the next free one, never renumbered; the order is given by the order in the array"
+        },
+        "page": {
+          "enum": [
+            "left",
+            "right",
+            "full"
+          ],
+          "description": "full = a scan with a single page"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "crop": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/crop"
+          },
+          "minItems": 1
+        },
+        "place": {
+          "$ref": "#/$defs/text"
+        },
+        "house_number": {
+          "$ref": "#/$defs/text"
+        },
+        "entry_state": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "reason"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "crossed_out",
+                "duplicate",
+                "illegible"
+              ]
+            },
+            "reason": {
+              "$ref": "#/$defs/text"
+            }
+          },
+          "description": "only for an unusual entry; it does count towards the page's total"
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "written"
+            ],
+            "properties": {
+              "written": {
+                "$ref": "#/$defs/text"
+              },
+              "date": {
+                "$ref": "#/$defs/date"
+              }
+            }
+          },
+          "description": "added later: death of the child (†), legitimation, marriage; written literally, date of the event"
+        },
+        "notes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/text"
+          }
+        },
+        "other_readings": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "field",
+              "reading"
+            ],
+            "properties": {
+              "field": {
+                "type": "string",
+                "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
+                "description": "path to the uncertain field, person's id in brackets: father.surname, godparents[1].surname, groom.relatives[2].given_name"
+              },
+              "reading": {
+                "$ref": "#/$defs/text"
+              }
+            }
+          }
+        },
+        "death_date": {
+          "$ref": "#/$defs/date"
+        },
+        "burial_date": {
+          "$ref": "#/$defs/date"
+        },
+        "deceased": {
+          "$ref": "#/$defs/deceased"
+        },
+        "cause_of_death": {
+          "$ref": "#/$defs/text",
+          "description": "illness and manner of death, literally"
+        }
+      }
+    },
+    "multiple_birth": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "count"
+      ],
+      "properties": {
+        "count": {
+          "type": "integer",
+          "minimum": 2,
+          "maximum": 6,
+          "description": "how many children were born: 2 = twins, 3 = triplets"
+        },
+        "siblings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^([0-9]{4}-)?[0-9]+$"
+          },
+          "minItems": 1,
+          "description": "ids of the other children's records: \"3\" on the same scan, \"0013-1\" on another; missing = the sibling's entry is not in the book or has not been found yet"
+        },
+        "written": {
+          "$ref": "#/$defs/text",
+          "description": "as it stands in the book: Zwillinge, gemelli"
+        },
+        "uncertain": {
+          "const": true,
+          "description": "the entry does not say so, it only follows from the same parents and date"
+        }
+      },
+      "description": "a child of a multiple birth; each has its own record and the links go both ways"
+    },
+    "record": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/birth"
+        },
+        {
+          "$ref": "#/$defs/marriage"
+        },
+        {
+          "$ref": "#/$defs/death"
+        }
+      ]
+    },
+    "page": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "page",
+        "count"
+      ],
+      "properties": {
+        "page": {
+          "enum": [
+            "left",
+            "right",
+            "full"
+          ],
+          "description": "full = a scan with a single page"
+        },
+        "folio": {
+          "$ref": "#/$defs/text"
+        },
+        "count": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "records that begin on the page, counted before reading"
+        }
+      }
+    },
+    "scan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "file",
+        "width",
+        "height"
+      ],
+      "properties": {
+        "file": {
+          "$ref": "#/$defs/text",
+          "description": "file name of the original scan"
+        },
+        "pdf_page": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "image_number": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "description": "image number from the archive; only when supplied by the user"
+        },
+        "width": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "height": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "url": {
+          "$ref": "#/$defs/text"
+        }
+      }
+    }
+  }
+}

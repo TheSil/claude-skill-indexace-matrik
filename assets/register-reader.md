@@ -1,5 +1,5 @@
 ---
-name: ctenar-matrik
+name: register-reader
 description: Čtenář skenů pro skilly indexace-matrik a patrimonial-search. Spouští ho koordinátor těchto skillů s hotovým zadáním; k ničemu jinému se nepoužívá.
 tools: Read, Write, Edit, Bash
 ---

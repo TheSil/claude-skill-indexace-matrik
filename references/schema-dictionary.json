@@ -1,296 +1,296 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Slovník farnosti (matrika-slovnik/1)",
-  "description": "Společný všem knihám farnosti. Čtenář ho jen čte, doplňuje ho koordinátor.",
+  "title": "Parish dictionary (register-dictionary/1)",
+  "description": "Shared by all books of the parish. Readers only read it, the coordinator adds to it.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "format",
-    "farnost",
-    "podoby",
-    "ruzne",
-    "mista",
-    "osoby",
-    "zkratky",
-    "poznamky",
-    "pisari",
-    "pravidla"
+    "parish",
+    "forms",
+    "distinct",
+    "places",
+    "people",
+    "abbreviations",
+    "notes",
+    "scribes",
+    "rules"
   ],
   "properties": {
     "format": {
-      "const": "matrika-slovnik/1"
+      "const": "register-dictionary/1"
     },
-    "farnost": {
+    "parish": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "nazev"
+        "name"
       ],
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]*$"
         },
-        "nazev": {
+        "name": {
           "$ref": "#/$defs/text"
         }
       }
     },
-    "podoby": {
+    "forms": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "druh",
-          "zapis",
+          "kind",
+          "written",
           "norm"
         ],
         "properties": {
-          "druh": {
+          "kind": {
             "enum": [
-              "jmeno",
-              "prijmeni",
-              "povolani",
-              "obec"
+              "given_name",
+              "surname",
+              "occupation",
+              "place"
             ]
           },
-          "zapis": {
+          "written": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
           "orig": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "jen příjmení, liší-li se od zápisu: nepřechýlený tvar"
+            "description": "surnames only, if different from the written form: the masculine form"
           },
           "norm": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "dnešní podoba; u povolání i „postavení: domkář“ nebo „kovář; postavení: domkář“; - = do výstupu nepatří"
+            "description": "today's form; for occupations also \"status: domkář\" or \"kovář; status: domkář\"; - = does not belong in the output"
           }
         }
       },
-      "description": "jak se zapsaná podoba převádí; plní sestav_json.py"
+      "description": "how a written form is converted; filled in by build_json.py"
     },
-    "ruzne": {
+    "distinct": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "druh",
+          "kind",
           "a",
           "b"
         ],
         "properties": {
-          "druh": {
+          "kind": {
             "enum": [
-              "jmeno",
-              "prijmeni",
-              "povolani",
-              "obec"
+              "given_name",
+              "surname",
+              "occupation",
+              "place"
             ]
           },
           "a": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
           "b": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           }
         }
       },
-      "description": "podobné podoby, které jsou ověřeně různé"
+      "description": "similar forms verified to be different"
     },
-    "mista": {
+    "places": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "nazev",
-          "vztah"
+          "name",
+          "relationship"
         ],
         "properties": {
-          "nazev": {
+          "name": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "dnešní název, stejný jako norm u podob obce"
+            "description": "today's name, the same as norm in the forms of the place"
           },
-          "zapisy": {
+          "spellings": {
             "type": "array",
             "items": {
               "type": "string",
               "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-              "description": "bez otazníku; nejisté do slovníku nepatří"
+              "description": "no question mark; uncertain things do not belong in the dictionary"
             },
-            "description": "doložené dobové podoby; doplňuje sestav_json.py z podob"
+            "description": "attested period spellings; build_json.py adds them from forms"
           },
-          "vztah": {
+          "relationship": {
             "enum": [
-              "farnost",
-              "okoli",
-              "vzdalene"
+              "parish",
+              "nearby",
+              "distant"
             ]
           },
-          "nadrazene": {
+          "part_of": {
             "$ref": "#/$defs/text",
-            "description": "obec, okres nebo panství, kam patří; rozliší stejnojmenná místa"
+            "description": "municipality, district or estate it belongs to; tells apart places of the same name"
           },
-          "poznamka": {
+          "note": {
             "$ref": "#/$defs/text"
           }
         }
       },
-      "description": "obce, samoty a mlýny"
+      "description": "villages, solitary houses and mills"
     },
-    "osoby": {
+    "people": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "id",
-          "jmeno",
-          "prijmeni",
-          "doklady"
+          "given_name",
+          "surname",
+          "evidence"
         ],
         "properties": {
           "id": {
             "type": "integer",
             "minimum": 1,
-            "description": "stálé, nepřečíslovává se"
+            "description": "permanent, never renumbered"
           },
-          "jmeno": {
+          "given_name": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
-          "prijmeni": {
+          "surname": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
-          "rodne_prijmeni": {
+          "maiden_surname": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
-          "zapisy": {
+          "spellings": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "properties": {
-                "jmeno": {
+                "given_name": {
                   "$ref": "#/$defs/text"
                 },
-                "prijmeni": {
+                "surname": {
                   "$ref": "#/$defs/text"
                 }
               },
               "minProperties": 1
             },
-            "description": "doložené doslovné zápisy; doplňuje sestav_json.py z dokladů"
+            "description": "attested literal spellings; build_json.py adds them from evidence"
           },
-          "povolani": {
+          "occupation": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "nazev"
+                "name"
               ],
               "properties": {
-                "nazev": {
+                "name": {
                   "type": "string",
                   "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-                  "description": "bez otazníku; nejisté do slovníku nepatří"
+                  "description": "no question mark; uncertain things do not belong in the dictionary"
                 },
-                "od": {
+                "from": {
                   "$ref": "#/$defs/text",
-                  "description": "první doložený rok nebo datum"
+                  "description": "first attested year or date"
                 },
-                "do": {
+                "to": {
                   "$ref": "#/$defs/text"
                 }
               }
             }
           },
-          "partneri": {
+          "partners": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "jmeno"
+                "given_name"
               ],
               "properties": {
-                "jmeno": {
+                "given_name": {
                   "type": "string",
                   "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-                  "description": "bez otazníku; nejisté do slovníku nepatří"
+                  "description": "no question mark; uncertain things do not belong in the dictionary"
                 },
-                "rodne_prijmeni": {
+                "maiden_surname": {
                   "type": "string",
                   "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-                  "description": "bez otazníku; nejisté do slovníku nepatří"
+                  "description": "no question mark; uncertain things do not belong in the dictionary"
                 },
-                "osoba": {
+                "person": {
                   "type": "integer",
                   "minimum": 1,
-                  "description": "id, má-li partner vlastní položku"
+                  "description": "id, if the partner has an item of their own"
                 }
               }
             },
-            "description": "manžel nebo manželka; nejspolehlivější znak, že jde o téhož člověka"
+            "description": "husband or wife; the most reliable sign that it is the same person"
           },
-          "obec": {
+          "place": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
-          "cislo_domu": {
+          "house_number": {
             "type": "string",
             "pattern": "^[^\\s?]([^?]*[^\\s?])?$",
-            "description": "bez otazníku; nejisté do slovníku nepatří"
+            "description": "no question mark; uncertain things do not belong in the dictionary"
           },
-          "poznamka": {
+          "note": {
             "$ref": "#/$defs/text"
           },
-          "doklady": {
+          "evidence": {
             "type": "array",
             "items": {
               "type": "object",
               "additionalProperties": false,
               "required": [
-                "kniha",
-                "zaznam",
-                "pole"
+                "book",
+                "record",
+                "field"
               ],
               "properties": {
-                "kniha": {
+                "book": {
                   "type": "string",
                   "pattern": "^[a-z0-9][a-z0-9_-]*$"
                 },
-                "zaznam": {
+                "record": {
                   "$ref": "#/$defs/text",
-                  "description": "id záznamu: 0012-3"
+                  "description": "record id: 0012-3"
                 },
-                "pole": {
+                "field": {
                   "type": "string",
                   "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
-                  "description": "která osoba záznamu to je: otec, kmotri[1], nevesta.pribuzni[1]"
+                  "description": "which person of the record it is: father, godparents[1], bride.relatives[1]"
                 },
-                "nejiste": {
+                "uncertain": {
                   "const": true,
-                  "description": "totožnost je jen domněnka"
+                  "description": "the identity is only a guess"
                 }
               }
             },
@@ -298,100 +298,100 @@
           }
         }
       },
-      "description": "lidé, kteří se opakují; dnešní podoby. Záznamy se podle nich neslučují"
+      "description": "recurring people; today's forms. Records are not merged by them"
     },
-    "zkratky": {
+    "abbreviations": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "zkratka",
-          "vyznam"
+          "abbreviation",
+          "meaning"
         ],
         "properties": {
-          "zkratka": {
+          "abbreviation": {
             "$ref": "#/$defs/text"
           },
-          "vyznam": {
+          "meaning": {
             "$ref": "#/$defs/text"
           },
-          "kniha": {
+          "book": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_-]*$",
-            "description": "id knihy; bez něj platí pro celou farnost"
+            "description": "book id; without it the item applies to the whole parish"
           }
         }
       }
     },
-    "poznamky": {
+    "notes": {
       "type": "array",
       "items": {
         "$ref": "#/$defs/text"
       },
-      "description": "povolené poznámky; … na konci = libovolné pokračování"
+      "description": "allowed notes; … at the end = any continuation"
     },
-    "pisari": {
+    "scribes": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
-          "kniha",
-          "od"
+          "book",
+          "from"
         ],
         "properties": {
-          "kniha": {
+          "book": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_-]*$"
           },
-          "od": {
+          "from": {
             "$ref": "#/$defs/text",
-            "description": "id prvního skenu"
+            "description": "id of the first scan"
           },
-          "do": {
+          "to": {
             "$ref": "#/$defs/text"
           },
-          "jazyk": {
+          "language": {
             "$ref": "#/$defs/text"
           },
-          "pismo": {
+          "script": {
             "$ref": "#/$defs/text"
           },
-          "popis": {
+          "description": {
             "$ref": "#/$defs/text",
-            "description": "zvláštnosti písma, záměny písmen"
+            "description": "peculiarities of the hand, letters easily confused"
           }
         }
       }
     },
-    "pravidla": {
+    "rules": {
       "type": "array",
       "items": {
         "type": "object",
         "additionalProperties": false,
         "required": [
           "id",
-          "pravidlo"
+          "rule"
         ],
         "properties": {
           "id": {
             "type": "integer",
             "minimum": 1
           },
-          "kniha": {
+          "book": {
             "type": "string",
             "pattern": "^[a-z0-9][a-z0-9_-]*$",
-            "description": "id knihy; bez něj platí pro celou farnost"
+            "description": "book id; without it the item applies to the whole parish"
           },
-          "od": {
+          "from": {
             "$ref": "#/$defs/text",
-            "description": "platí od skenu"
+            "description": "applies from scan"
           },
-          "pravidlo": {
+          "rule": {
             "$ref": "#/$defs/text"
           },
-          "priklad": {
+          "example": {
             "$ref": "#/$defs/text"
           }
         }

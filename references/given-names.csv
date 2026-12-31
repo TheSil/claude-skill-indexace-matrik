@@ -1,35 +1,35 @@
-﻿jméno;pohlaví;varianty
+﻿name;sex;variants
 Adam;m;Adamus, Adami
-Adéla;ž;Adelheid, Adele, Adelheidis
+Adéla;f;Adelheid, Adele, Adelheidis
 Adolf;m;Adolph, Adolphus, Adolphi
-Agáta;ž;Agatha, Agathae
+Agáta;f;Agatha, Agathae
 Albert;m;Albertus, Alberti, Albrecht
-Albína;ž;Albina, Albinae
+Albína;f;Albina, Albinae
 Alexandr;m;Alexander, Alexandri
 Alois;m;Aloys, Aloysius, Aloisius, Aloysii, Aloisii, Alojs
-Aloisie;ž;Aloisia, Aloysia, Aloysiae, Aloisiae, Alojsie, Alojzie
-Alžběta;ž;Elisabeth, Elisabetha, Elisabethae, Elizabeth, Elisabet, Alzbieta, Alzbeta, Elis, Lisbeth, Eliška, Elsa, Elizabetha
+Aloisie;f;Aloisia, Aloysia, Aloysiae, Aloisiae, Alojsie, Alojzie
+Alžběta;f;Elisabeth, Elisabetha, Elisabethae, Elizabeth, Elisabet, Alzbieta, Alzbeta, Elis, Lisbeth, Eliška, Elsa, Elizabetha
 Amadeus;m;Amadaeus, Amadei
-Amálie;ž;Amalia, Amaliae, Amalie
+Amálie;f;Amalia, Amaliae, Amalie
 Ambrož;m;Ambros, Ambrosius, Ambrosii, Ambroz
 Anastáz;m;Anastasius, Anastasii
-Anastázie;ž;Anastasia, Anastasiae
-Anežka;ž;Agnes, Agnetis, Agneta, Anezka, Agnete
-Angelina;ž;Angelinae
-Anna;ž;Annae, Anny, Anne, Anina, Andl, Annam
-Antonie;ž;Antonia, Antoniae, Antonina
+Anastázie;f;Anastasia, Anastasiae
+Anežka;f;Agnes, Agnetis, Agneta, Anezka, Agnete
+Angelina;f;Angelinae
+Anna;f;Annae, Anny, Anne, Anina, Andl, Annam
+Antonie;f;Antonia, Antoniae, Antonina
 Antonín;m;Anton, Antonius, Antonii, Antoni, Antonj, Toni, Antonium
-Apolena;ž;Apollonia, Apolonia, Apolloniae, Apolonie, Polena, Appolenia
+Apolena;f;Apollonia, Apolonia, Apolloniae, Apolonie, Polena, Appolenia
 Arnošt;m;Ernst, Ernest, Ernestus, Ernesti, Arnosst
 August;m;Augustus, Augusti
 Augustin;m;Augustinus, Augustini
 Baltazar;m;Balthasar, Balthazar, Balthasaris, Balthasarem, Baltzer
-Barbora;ž;Barbara, Barbarae, Barb, Barbora, Bara
+Barbora;f;Barbara, Barbarae, Barb, Barbora, Bara
 Bartoloměj;m;Bartholomäus, Bartholomaeus, Bartholomaei, Bartholomeus, Bartholomei, Barthel, Bartl, Barthl, Bartos, Bartoň
-Beata;ž;Beatae
+Beata;f;Beatae
 Bedřich;m;Friedrich, Fridrich, Fridericus, Friderici, Fritz, Bedrzich
 Benedikt;m;Benedictus, Benedicti, Benedict, Beneš
-Benigna;ž;Benignae
+Benigna;f;Benignae
 Benjamin;m;Beniamin
 Bernard;m;Bernhard, Bernardus, Bernardi, Bernhardus
 Bernardin;m;Bernardinus, Bernardini
@@ -37,10 +37,10 @@ Blažej;m;Blasius, Blasii, Blas, Blasy, Blaha, Blazeg
 Bohumil;m;Gottlieb, Theophilus, Theophili
 Bohumír;m;Gottfried, Godefridus, Godefridi, Gottefridi
 Bohuslav;m;Bohuslaus, Bohuslaw
-Brigita;ž;Brigitta, Brigittae, Brigida, Brigidae
-Cecílie;ž;Cäcilia, Caecilia, Caeciliae, Cecilia, Coecilia
+Brigita;f;Brigitta, Brigittae, Brigida, Brigidae
+Cecílie;f;Cäcilia, Caecilia, Caeciliae, Cecilia, Coecilia
 Celestýn;m;Celestinus, Coelestinus, Coelestin, Coelestini
-Celestýna;ž;Coelestina
+Celestýna;f;Coelestina
 Cyprián;m;Cyprianus, Cypriani, Cyprianum
 Cyril;m;Cyrillus, Cyrill, Cyrilli
 Daniel;m;Danielis
@@ -48,157 +48,157 @@ David;m;Davidis
 Dětřich;m;Dietrich, Ditrich, Theodoricus
 Dismas;m;Dismae
 Dominik;m;Dominicus, Dominici, Dominic
-Dominika;ž;Dominica, Dominicae
+Dominika;f;Dominica, Dominicae
 Donát;m;Donatus, Donati
-Dorota;ž;Dorothea, Dorotheae, Dorothe, Doroth, Dorothy, Dorothaea
+Dorota;f;Dorothea, Dorotheae, Dorothe, Doroth, Dorothy, Dorothaea
 Eduard;m;Eduardus, Eduardi, Edward
-Eleonora;ž;Eleonorae, Eleanora, Leonora, Eleonore
+Eleonora;f;Eleonorae, Eleanora, Leonora, Eleonore
 Eliáš;m;Elias, Eliae
 Emanuel;m;Emmanuel, Emanuelis, Emmanuelis, Manuel
 Emil;m;Emilius, Aemilius
-Emilie;ž;Emilia, Aemilia, Emiliae
+Emilie;f;Emilia, Aemilia, Emiliae
 Engelbert;m;Engelbertus, Engelberti
 Erazim;m;Erasmus, Erasmi
-Estera;ž;Esther, Ester
-Eufrozina;ž;Euphrosina, Euphrosyna, Euphrosinae
-Eva;ž;Evae, Ewa
+Estera;f;Esther, Ester
+Eufrozina;f;Euphrosina, Euphrosyna, Euphrosinae
+Eva;f;Evae, Ewa
 Evžen;m;Eugenius, Eugenii, Eugen
-Evženie;ž;Eugenia
+Evženie;f;Eugenia
 Ezechiel;m;Ezechielis
 Fabián;m;Fabianus, Fabiani
-Fabiána;ž;Fabiana
-Felicitas;ž;Felicitatis
+Fabiána;f;Fabiana
+Felicitas;f;Felicitatis
 Felix;m;Felicis
 Ferdinand;m;Ferdinandus, Ferdinandi
 Fidelis;m;
 Filip;m;Philipp, Philippus, Philippi, Philip, Philippum
-Filomena;ž;Philomena, Philomenae
+Filomena;f;Philomena, Philomenae
 Florián;m;Florianus, Floriani
 František;m;Franz, Frantz, Franciscus, Francisci, Frantissek, Frantisseck, Frz, Franzl, Franciscum
-Františka;ž;Franziska, Francisca, Franciscae, Frantzisca, Franzisca, Frantisska, Fanny, Franciska
+Františka;f;Franziska, Francisca, Franciscae, Frantzisca, Franzisca, Frantisska, Fanny, Franciska
 Gabriel;m;Gabrielis
-Genovéfa;ž;Genovefa, Genoveva, Jenovéfa, Genovefae, Jenofefa
-Gertruda;ž;Gertrud, Gertrudis, Gertraud
+Genovéfa;f;Genovefa, Genoveva, Jenovéfa, Genovefae, Jenofefa
+Gertruda;f;Gertrud, Gertrudis, Gertraud
 Havel;m;Gallus, Galli, Gall, Hawel
-Hedvika;ž;Hedwig, Hedwigis, Hedvigis, Hedviges, Hedvige
-Helena;ž;Helene, Helenae
-Hermenegilda;ž;Hermenegildis, Hermenegildes
+Hedvika;f;Hedwig, Hedwigis, Hedvigis, Hedviges, Hedvige
+Helena;f;Helene, Helenae
+Hermenegilda;f;Hermenegildis, Hermenegildes
 Hilar;m;Hilarius, Hilarii
 Hubert;m;Hubertus, Huberti
 Hynek;m;Hinek
 Chrysostom;m;Chrysostomus, Chrisostomus
 Ignác;m;Ignaz, Ignatz, Ignatius, Ignatii, Ignacz, Ignacius, Ignat, Ignatium
 Inocenc;m;Innocentius, Innocentii, Innocenz
-Isabela;ž;Isabella, Isabellae
+Isabela;f;Isabella, Isabellae
 Izaiáš;m;Isaias, Isaiae
 Izidor;m;Isidor, Isidorus, Isidori
 Jáchym;m;Joachim, Joachimus, Joachimi, Jachim, Jachimus, Jochim
 Jakub;m;Jakob, Jacob, Jacobus, Jacobi, Jacub, Jakobus, Jakobi, Jacobum
 Jan;m;Johann, Johannes, Johan, Joannes, Joannis, Johannis, Joanes, Hans, Hannes, Hanns, Hansl, Honza, Joannem, Johannen
-Jana;ž;Johana, Johanna, Joanna, Joana, Joannae, Johannae
+Jana;f;Johana, Johanna, Joanna, Joana, Joannae, Johannae
 Jeroným;m;Hieronymus, Hieronymi, Jeronim
 Jiljí;m;Aegidius, Aegidii, Egidius, Egidii, Egid, Ägidius, Gilg, Gilgj
 Jindřich;m;Heinrich, Henricus, Henrici, Jindrzich, Henricum
-Jindřiška;ž;Henrietta, Henriette, Henrica
+Jindřiška;f;Henrietta, Henriette, Henrica
 Jiří;m;Georg, Georgius, Georgii, Georgy, Jörg, Görg, Girzi, Girzj, Girzik, Jura, Georgium
 Jonáš;m;Jonas, Jonae, Jonaß
 Josef;m;Joseph, Josephus, Josephi, Jozef, Jozeff, Joseff, Josephum
-Josefa;ž;Josepha, Josephae, Jozefa, Jozeffa
-Josefína;ž;Josephina, Josephine, Josephinae
-Judita;ž;Judith, Juditha, Judithae, Judite
-Juliána;ž;Juliana, Julianae, Juliane
-Julie;ž;Julia, Juliae
+Josefa;f;Josepha, Josephae, Jozefa, Jozeffa
+Josefína;f;Josephina, Josephine, Josephinae
+Judita;f;Judith, Juditha, Judithae, Judite
+Juliána;f;Juliana, Julianae, Juliane
+Julie;f;Julia, Juliae
 Julius;m;Julii, Julij
 Justin;m;Justinus, Justini
-Justina;ž;Justinae, Justine
+Justina;f;Justinae, Justine
 Kajetán;m;Cajetan, Cajetanus, Cajetani, Kajetanus
-Kajetána;ž;Cajetana, Cajetanae
+Kajetána;f;Cajetana, Cajetanae
 Kalasanský;m;Calasanctius, Calasanz
 Karel;m;Karl, Carl, Carolus, Caroli, Carel, Carolum
-Karolína;ž;Carolina, Karolina, Caroline, Karoline, Carolinae
+Karolína;f;Carolina, Karolina, Caroline, Karoline, Carolinae
 Kašpar;m;Kaspar, Caspar, Casparus, Caspari, Gaspar, Kasspar, Casper
-Kateřina;ž;Katharina, Catharina, Catharinae, Katarina, Catarina, Cath, Kath, Katerzina, Kattarina, Käthe, Catrina
+Kateřina;f;Katharina, Catharina, Catharinae, Katarina, Catarina, Cath, Kath, Katerzina, Kattarina, Käthe, Catrina
 Kilián;m;Kilianus, Kiliani
-Klára;ž;Clara, Klara, Clarae
-Klaudie;ž;Claudia
+Klára;f;Clara, Klara, Clarae
+Klaudie;f;Claudia
 Klaudius;m;Claudius
 Kliment;m;Clemens, Clementis, Klemens, Klement
 Konrád;m;Conrad, Conradus, Conradi
-Konstancie;ž;Constantia
+Konstancie;f;Constantia
 Konstantin;m;Constantinus, Constantin, Constantini
-Kordula;ž;Cordula, Cordulae
-Kornelie;ž;Cornelia
+Kordula;f;Cordula, Cordulae
+Kornelie;f;Cornelia
 Kornelius;m;Cornelius, Cornelii
 Kristián;m;Christian, Christianus, Christiani, Kristian
-Kristýna;ž;Christina, Christinae, Kristina, Christiana, Christine, Cristina
+Kristýna;f;Christina, Christinae, Kristina, Christiana, Christine, Cristina
 Kryštof;m;Christoph, Christophorus, Christophori, Christof, Krisstoff
-Kunhuta;ž;Kunigunda, Kunigunde, Cunegundis, Cunigunda, Kunegunda, Kunigundae
+Kunhuta;f;Kunigunda, Kunigunde, Cunegundis, Cunigunda, Kunegunda, Kunigundae
 Ladislav;m;Ladislaus, Ladislai
 Leopold;m;Leopoldus, Leopoldi, Leopoldum
-Leopoldina;ž;Leopoldine, Leopoldinae
+Leopoldina;f;Leopoldine, Leopoldinae
 Libor;m;Liborius, Liborii
 Linhart;m;Leonhard, Leonardus, Leonardi, Leonard, Lienhart
-Lucie;ž;Lucia, Luciae, Luzia
-Lucina;ž;Lucinae
-Ludmila;ž;Ludmilla, Ludmillae, Lidmila, Lidmilla
-Ludovika;ž;Ludovica, Ludovicae, Louise, Luise, Luisa, Aloisa
+Lucie;f;Lucia, Luciae, Luzia
+Lucina;f;Lucinae
+Ludmila;f;Ludmilla, Ludmillae, Lidmila, Lidmilla
+Ludovika;f;Ludovica, Ludovicae, Louise, Luise, Luisa, Aloisa
 Ludvík;m;Ludwig, Ludovicus, Ludovici, Louis, Ludwik, Ludovicum
 Lukáš;m;Lukas, Lucas, Lucae, Lukass, Lucam
-Magdaléna;ž;Magdalena, Magdalenae, Magd, Mandalena, Majdalena, Magdalene, Maidalena, Lena, Mandelina
+Magdaléna;f;Magdalena, Magdalenae, Magd, Mandalena, Majdalena, Magdalene, Maidalena, Lena, Mandelina
 Marek;m;Markus, Marcus, Marci
-Marie;ž;Maria, Mariae, Marya, Marye, Mariam, Marj, Marje, Mariana, Marianna, Mariannae, Marianne, Mariann, Maryana
-Marina;ž;Marinae, Marinna
-Markéta;ž;Margaretha, Margaritha, Margareta, Margarita, Margarethae, Margarethe, Margarithae, Marg, Marketa, Grete
-Marta;ž;Martha, Marthae, Marte
+Marie;f;Maria, Mariae, Marya, Marye, Mariam, Marj, Marje, Mariana, Marianna, Mariannae, Marianne, Mariann, Maryana
+Marina;f;Marinae, Marinna
+Markéta;f;Margaretha, Margaritha, Margareta, Margarita, Margarethae, Margarethe, Margarithae, Marg, Marketa, Grete
+Marta;f;Martha, Marthae, Marte
 Martin;m;Martinus, Martini, Mertl, Merten, Martinum
 Matěj;m;Mathias, Matthias, Mathiae, Matthiae, Matias, Mates, Mathes, Matthes, Mathes, Matieg, Matheg, Mathiam, Matyáš, Matyass, Matyas, Hias
 Matouš;m;Mataus, Mateus, Matthäus, Matthaeus, Matthaei, Mathaeus, Mathäus, Matheus, Mathei, Mattheus, Matauss, Mathaeum
-Matylda;ž;Mathilda, Mathilde, Mathildis
+Matylda;f;Mathilda, Mathilde, Mathildis
 Maxmilián;m;Maximilian, Maximilianus, Maximiliani, Max, Maxmiliani
-Maxmiliána;ž;Maximiliana
+Maxmiliána;f;Maximiliana
 Medard;m;Medardus, Medardi
-Mechtilda;ž;Mechtildis, Mechtildes, Mechthildis
+Mechtilda;f;Mechtildis, Mechtildes, Mechthildis
 Melichar;m;Melchior, Melchioris, Melcher, Melchiaris
 Metoděj;m;Methodius, Methodii, Method
 Michal;m;Michael, Michaelis, Michel, Michl, Michaelem
 Mikuláš;m;Nikolaus, Nicolaus, Nicolai, Nikolai, Niklas, Nickl, Mikulass, Nicolaum, Nikolas
-Monika;ž;Monica, Monicae
+Monika;f;Monica, Monicae
 Mořic;m;Moritz, Mauritius, Mauritii, Moriz
-Nepomucena;ž;Nepomucenae
+Nepomucena;f;Nepomucenae
 Nepomuk;m;Nepomucenus, Nepomuceni, Nepomucký, Nep
 Nikodém;m;Nicodemus, Nicodaemus, Nicodemi
 Norbert;m;Norbertus, Norberti
-Notburga;ž;Nothburga, Notburgae
+Notburga;f;Nothburga, Notburgae
 Oldřich;m;Ulrich, Udalricus, Udalrici, Ulricus, Oldrzich
 Ondřej;m;Andreas, Andreae, Andreä, Andre, Andres, Ondrzej, Ondrzeg, Ondra, Andream, Andriß
-Otilie;ž;Ottilia, Otilia, Ottilie, Ottiliae
+Otilie;f;Ottilia, Otilia, Ottilie, Ottiliae
 Otto;m;Otta, Ottonis
 Pankrác;m;Pankraz, Pancratius, Pancratii
 Pantaleon;m;Pantaleonis
-Paula;ž;Paulae
+Paula;f;Paulae
 Pavel;m;Paul, Paulus, Pauli, Pawel, Paulum
-Pavlína;ž;Paulina, Pauline, Paulinae
+Pavlína;f;Paulina, Pauline, Paulinae
 Petr;m;Peter, Petrus, Petri, Petrum, Pierre
-Petronila;ž;Petronilla, Petronillae
+Petronila;f;Petronilla, Petronillae
 Placid;m;Placidus, Placidi
-Polyxena;ž;Polixena, Polexina, Polixenae
+Polyxena;f;Polixena, Polexina, Polixenae
 Prokop;m;Procopius, Procopii, Procop, Prokopius
 Rafael;m;Raphael, Raphaelis
-Regina;ž;Reginae, Regine, Rejna
-Renata;ž;Renatae
+Regina;f;Reginae, Regine, Rejna
+Renata;f;Renatae
 Robert;m;Robertus, Roberti
 Roch;m;Rochus, Rochi
-Rosara;ž;Rosarae
-Rozálie;ž;Rosalia, Rosaliae, Rosalie, Rozalia, Rozarie
-Rozina;ž;Rosina, Rosinae, Rosine
+Rosara;f;Rosarae
+Rozálie;f;Rosalia, Rosaliae, Rosalie, Rozalia, Rozarie
+Rozina;f;Rosina, Rosinae, Rosine
 Rudolf;m;Rudolph, Rudolphus, Rudolphi
-Růžena;ž;Rosa, Rosae
+Růžena;f;Rosa, Rosae
 Řehoř;m;Gregor, Gregorius, Gregorii, Rzehorz, Gregor
-Sabina;ž;Sabinae, Sabine
-Salomena;ž;Salome, Salomea, Salomeae
+Sabina;f;Sabinae, Sabine
+Salomena;f;Salome, Salomea, Salomeae
 Samuel;m;Samuelis
 Sarkander;m;Sarcander
-Sibyla;ž;Sibilla, Sybilla, Sibylla, Sibyllae
+Sibyla;f;Sibilla, Sybilla, Sibylla, Sibyllae
 Sigisbert;m;Sigisbertus
 Silverius;m;Silverii
 Silvestr;m;Sylvester, Silvester, Sylvestri
@@ -206,36 +206,36 @@ Stanislav;m;Stanislaus, Stanislai, Stanislaw
 Šalomoun;m;Salomon, Salomonis
 Šebestián;m;Sebastian, Sebastianus, Sebastiani, Ssebestian, Bastl
 Šimon;m;Simon, Simonis, Ssimon, Simeon, Simeonis
-Školastika;ž;Scholastica, Scholasticae, Skolastika
+Školastika;f;Scholastica, Scholasticae, Skolastika
 Štěpán;m;Stephan, Stephanus, Stephani, Stefan, Sstiepan, Steffan, Stephanum
-Štěpánka;ž;Stephania, Stephanie
+Štěpánka;f;Stephania, Stephanie
 Tadeáš;m;Thaddäus, Thaddaeus, Thaddaei, Thadeus, Thadaeus, Thadäus
-Tekla;ž;Thekla, Thecla, Theclae
+Tekla;f;Thekla, Thecla, Theclae
 Teodor;m;Theodor, Theodorus, Theodori
-Terezie;ž;Theresia, Theresiae, Teresia, Theresa, Therese, Terezia, Tereza, Teresie, Theres, Thiresia
+Terezie;f;Theresia, Theresiae, Teresia, Theresa, Therese, Terezia, Tereza, Teresie, Theres, Thiresia
 Tobiáš;m;Tobias, Tobiae, Tobiass
 Tomáš;m;Thomas, Thomae, Thoma, Tomass, Thomam
 Urban;m;Urbanus, Urbani
 Václav;m;Wenzel, Wenzl, Wentzel, Wentzl, Wenceslaus, Wenceslai, Wencl, Waczlaw, Watzlaw, Waclaw, Wenzeslaus, Wenz, Vencl, Wenceslaum, Wenczel, Wenczeslai
-Valburga;ž;Walburga, Walpurga, Walburgis, Walburg
+Valburga;f;Walburga, Walpurga, Walburgis, Walburg
 Valentin;m;Valentinus, Valentini, Velten, Walentin
 Vavřinec;m;Lorenz, Lorentz, Laurentius, Laurentii, Laurenz, Lorenc, Wawrzinecz, Wawrzinetz, Laurentium
 Vendelín;m;Wendelin, Wendelinus, Wendelini
-Veronika;ž;Veronica, Veronicae, Weronika, Feronika
+Veronika;f;Veronica, Veronicae, Weronika, Feronika
 Viktor;m;Victor, Victoris
-Viktorie;ž;Victoria, Victoriae, Viktoria, Vittoria
+Viktorie;f;Victoria, Victoriae, Viktoria, Vittoria
 Viktorin;m;Victorin, Victorinus, Victorini
-Viktorina;ž;Victorina, Wiktorina, Victorinae
+Viktorina;f;Victorina, Wiktorina, Victorinae
 Vilém;m;Wilhelm, Guilielmus, Guilielmi, Gulielmus, Wilhelmus, Willem, Wilhelmi, Wilchelm
-Vilemína;ž;Wilhelmina, Wilhelmine, Guilielmina
+Vilemína;f;Wilhelmina, Wilhelmine, Guilielmina
 Vincenc;m;Vincenz, Vinzenz, Vincentius, Vincentii, Vincentz, Čeněk
-Vincencie;ž;Vincentia, Vinzentia, Vincentiae, Wincentzia
+Vincencie;f;Vincentia, Vinzentia, Vincentiae, Wincentzia
 Vít;m;Veit, Vitus, Viti, Wit, Weit
 Vojtěch;m;Adalbert, Adalbertus, Adalberti, Wogtiech, Wojtiech, Wogtech, Wojtech
 Volfgang;m;Wolfgang, Wolfgangus, Wolfgangi, Wolf
-Voršila;ž;Ursula, Ursulae, Uršula, Orsula, Worssila, Worsila
+Voršila;f;Ursula, Ursulae, Uršula, Orsula, Worssila, Worsila
 Xaver;m;Xav, Xaverius, Xaverii
 Zachariáš;m;Zacharias, Zachariae
 Zikmund;m;Sigmund, Sigismund, Sigismundus, Sigismundi, Siegmund, Žigmund
-Zuzana;ž;Susanna, Susannae, Susana, Zuzanna, Sussana
-Žofie;ž;Sophia, Sophiae, Sofia, Sophie, Zofie, Ssofie, Sowie
+Zuzana;f;Susanna, Susannae, Susana, Zuzanna, Sussana
+Žofie;f;Sophia, Sophiae, Sofia, Sophie, Zofie, Ssofie, Sowie

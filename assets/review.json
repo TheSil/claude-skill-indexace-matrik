@@ -1,21 +1,21 @@
 {
-  "format": "matrika-review/1",
-  "kniha": "lhota-1234",
-  "polozky": [
+  "format": "register-review/1",
+  "book": "lhota-1234",
+  "items": [
     {
-      "zaznam": "0012-1",
-      "stav": "schvaleno",
-      "kdo": "jméno",
-      "kdy": "2027-01-05"
+      "record": "0012-1",
+      "status": "approved",
+      "who": "jméno",
+      "when": "2027-01-05"
     },
     {
-      "zaznam": "0012-2",
-      "pole": "matka.prijmeni.norm",
-      "stav": "opraveno",
-      "puvodni": "Dvořák?",
-      "nova": "Dvořák",
-      "kdo": "jméno",
-      "kdy": "2027-01-05"
+      "record": "0012-2",
+      "field": "mother.surname.norm",
+      "status": "corrected",
+      "original": "Dvořák?",
+      "new": "Dvořák",
+      "who": "jméno",
+      "when": "2027-01-05"
     }
   ]
 }

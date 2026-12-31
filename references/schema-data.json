@@ -1,32 +1,32 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "Přepis knihy (matrika-data/1)",
-  "description": "Hlavní výstup. Skládá sestav_json.py, ručně se neupravuje.",
+  "title": "Transcription of a book (register-data/1)",
+  "description": "Main output. Assembled by build_json.py, not edited by hand.",
   "type": "object",
   "additionalProperties": false,
   "required": [
     "format",
-    "kniha",
-    "skeny",
-    "zaznamy"
+    "book",
+    "scans",
+    "records"
   ],
   "properties": {
     "format": {
-      "const": "matrika-data/1"
+      "const": "register-data/1"
     },
-    "kniha": {
-      "$ref": "#/$defs/kniha"
+    "book": {
+      "$ref": "#/$defs/book"
     },
-    "skeny": {
+    "scans": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/sken"
+        "$ref": "#/$defs/scan"
       }
     },
-    "zaznamy": {
+    "records": {
       "type": "array",
       "items": {
-        "$ref": "#/$defs/zaznam"
+        "$ref": "#/$defs/record"
       }
     }
   },
@@ -35,21 +35,21 @@
       "type": "string",
       "pattern": "^\\S(.*\\S)?$"
     },
-    "datum": {
+    "date": {
       "type": "string",
       "pattern": "^[0-9?]{4}(-[0-9?]{2}(-[0-9?]{2})?)?\\??$",
-      "description": "RRRR-MM-DD, RRRR-MM nebo RRRR; nečitelná číslice = ?, celé nejisté = ? na konci"
+      "description": "YYYY-MM-DD, YYYY-MM or YYYY; illegible digit = ?, uncertain as a whole = ? at the end"
     },
-    "cislo": {
+    "number": {
       "type": [
         "integer",
         "string"
       ],
       "minimum": 0,
       "pattern": "^[0-9?]*\\?[0-9?]*$",
-      "description": "číslo; text jen s otazníkem (\"1?\")"
+      "description": "number; text only with a question mark (\"1?\")"
     },
-    "prevedeno": {
+    "converted": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -62,18 +62,18 @@
             "string",
             "null"
           ],
-          "description": "pravopis zdroje, příjmení nepřechýlené; null = v zápisu není, doplněno z kontextu"
+          "description": "spelling of the source, surname in its masculine form; null = not in the entry, filled in from the context"
         },
         "norm": {
           "type": [
             "string",
             "null"
           ],
-          "description": "dnešní česká podoba; null = nerozumíme"
+          "description": "today's Czech form; null = not understood"
         }
       }
     },
-    "vyrez": {
+    "crop": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -103,68 +103,68 @@
           "minimum": 0,
           "maximum": 100
         },
-        "sken": {
+        "scan": {
           "$ref": "#/$defs/text",
-          "description": "jen když část záznamu leží na jiném skenu: jeho soubor"
+          "description": "only when a part of the record lies on another scan: its file"
         }
       },
-      "description": "obdélník v procentech šířky a výšky původního skenu, od levého horního rohu"
+      "description": "rectangle in percent of the original scan's width and height, from the top left corner"
     },
-    "osoba": {
+    "person": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "jmeno": {
-          "$ref": "#/$defs/prevedeno"
+        "given_name": {
+          "$ref": "#/$defs/converted"
         },
-        "prijmeni": {
-          "$ref": "#/$defs/prevedeno"
+        "surname": {
+          "$ref": "#/$defs/converted"
         },
-        "rodne_prijmeni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        "maiden_surname": {
+          "$ref": "#/$defs/converted",
+          "description": "surname before marriage of a married woman or a widow"
         },
         "alias": {
           "$ref": "#/$defs/text",
-          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+          "description": "otherwise, vulgo, house name: the other name, literally"
         },
-        "povolani": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "povolání"
+        "occupation": {
+          "$ref": "#/$defs/converted",
+          "description": "occupation"
         },
-        "postaveni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "domkář, láník, měšťan; odděluje se od povolání při převodu"
+        "social_status": {
+          "$ref": "#/$defs/converted",
+          "description": "domkář, láník, měšťan; separated from the occupation during conversion"
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "zemrel": {
+        "died": {
           "const": true,
-          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
         },
-        "pribuzni": {
+        "relatives": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/pribuzny"
+            "$ref": "#/$defs/relative"
           },
-          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
         },
-        "osoba_id": {
+        "person_id": {
           "type": "integer",
           "minimum": 1,
-          "description": "id osoby ve slovníku farnosti; plní se z jejích dokladů"
+          "description": "person's id in the parish dictionary; filled in from its evidence"
         },
-        "osoba_nejista": {
+        "person_uncertain": {
           "const": true,
-          "description": "totožnost je jen domněnka"
+          "description": "the identity is only a guess"
         }
       }
     },
-    "ucastnik": {
+    "participant": {
       "type": "object",
       "additionalProperties": false,
       "required": [
@@ -174,916 +174,916 @@
         "id": {
           "type": "integer",
           "minimum": 1,
-          "description": "stálé číslo osoby v seznamu; nepřečíslovává se"
+          "description": "permanent number of the person in the list; never renumbered"
         },
-        "jmeno": {
-          "$ref": "#/$defs/prevedeno"
+        "given_name": {
+          "$ref": "#/$defs/converted"
         },
-        "prijmeni": {
-          "$ref": "#/$defs/prevedeno"
+        "surname": {
+          "$ref": "#/$defs/converted"
         },
-        "rodne_prijmeni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        "maiden_surname": {
+          "$ref": "#/$defs/converted",
+          "description": "surname before marriage of a married woman or a widow"
         },
         "alias": {
           "$ref": "#/$defs/text",
-          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+          "description": "otherwise, vulgo, house name: the other name, literally"
         },
-        "povolani": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "povolání"
+        "occupation": {
+          "$ref": "#/$defs/converted",
+          "description": "occupation"
         },
-        "postaveni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "domkář, láník, měšťan; odděluje se od povolání při převodu"
+        "social_status": {
+          "$ref": "#/$defs/converted",
+          "description": "domkář, láník, měšťan; separated from the occupation during conversion"
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "zemrel": {
+        "died": {
           "const": true,
-          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
         },
-        "pribuzni": {
+        "relatives": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/pribuzny"
+            "$ref": "#/$defs/relative"
           },
-          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
         },
-        "osoba_id": {
+        "person_id": {
           "type": "integer",
           "minimum": 1,
-          "description": "id osoby ve slovníku farnosti; plní se z jejích dokladů"
+          "description": "person's id in the parish dictionary; filled in from its evidence"
         },
-        "osoba_nejista": {
+        "person_uncertain": {
           "const": true,
-          "description": "totožnost je jen domněnka"
+          "description": "the identity is only a guess"
         },
-        "manzelka_predchoziho": {
+        "wife_of_previous": {
           "const": true,
-          "description": "„dessen Ehegattin“: manželka osoby o řádek výš; chybějící příjmení doplní skript"
+          "description": "\"dessen Ehegattin\": wife of the person one line above; the script fills in a missing surname"
         }
       }
     },
-    "osoba_se_stavem": {
+    "person_with_marital_status": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "jmeno": {
-          "$ref": "#/$defs/prevedeno"
+        "given_name": {
+          "$ref": "#/$defs/converted"
         },
-        "prijmeni": {
-          "$ref": "#/$defs/prevedeno"
+        "surname": {
+          "$ref": "#/$defs/converted"
         },
-        "rodne_prijmeni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        "maiden_surname": {
+          "$ref": "#/$defs/converted",
+          "description": "surname before marriage of a married woman or a widow"
         },
         "alias": {
           "$ref": "#/$defs/text",
-          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+          "description": "otherwise, vulgo, house name: the other name, literally"
         },
-        "povolani": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "povolání"
+        "occupation": {
+          "$ref": "#/$defs/converted",
+          "description": "occupation"
         },
-        "postaveni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "domkář, láník, měšťan; odděluje se od povolání při převodu"
+        "social_status": {
+          "$ref": "#/$defs/converted",
+          "description": "domkář, láník, měšťan; separated from the occupation during conversion"
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "zemrel": {
+        "died": {
           "const": true,
-          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
         },
-        "pribuzni": {
+        "relatives": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/pribuzny"
+            "$ref": "#/$defs/relative"
           },
-          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
         },
-        "osoba_id": {
+        "person_id": {
           "type": "integer",
           "minimum": 1,
-          "description": "id osoby ve slovníku farnosti; plní se z jejích dokladů"
+          "description": "person's id in the parish dictionary; filled in from its evidence"
         },
-        "osoba_nejista": {
+        "person_uncertain": {
           "const": true,
-          "description": "totožnost je jen domněnka"
+          "description": "the identity is only a guess"
         },
-        "stav": {
+        "marital_status": {
           "type": "string",
-          "pattern": "^((svobodny|zenaty|vdana|vdovec|vdova|rozvedeny)\\??|\\?)$"
+          "pattern": "^((single|married_man|married_woman|widower|widow|divorced)\\??|\\?)$"
         },
-        "vek": {
-          "$ref": "#/$defs/vek"
+        "age": {
+          "$ref": "#/$defs/age"
         }
       }
     },
-    "vek": {
+    "age": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "zapis": {
+        "written": {
           "$ref": "#/$defs/text"
         },
-        "roky": {
-          "$ref": "#/$defs/cislo"
+        "years": {
+          "$ref": "#/$defs/number"
         },
-        "mesice": {
-          "$ref": "#/$defs/cislo"
+        "months": {
+          "$ref": "#/$defs/number"
         },
-        "dny": {
-          "$ref": "#/$defs/cislo"
+        "days": {
+          "$ref": "#/$defs/number"
         },
-        "hodiny": {
+        "hours": {
           "type": [
             "number",
             "string"
           ],
           "minimum": 0,
           "pattern": "^[0-9?]*\\?[0-9?]*$",
-          "description": "i zlomek: půl hodiny = 0.5"
+          "description": "fractions too: half an hour = 0.5"
         }
       },
       "minProperties": 1
     },
-    "zemrely": {
+    "deceased": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "jmeno": {
-          "$ref": "#/$defs/prevedeno"
+        "given_name": {
+          "$ref": "#/$defs/converted"
         },
-        "prijmeni": {
-          "$ref": "#/$defs/prevedeno"
+        "surname": {
+          "$ref": "#/$defs/converted"
         },
-        "rodne_prijmeni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        "maiden_surname": {
+          "$ref": "#/$defs/converted",
+          "description": "surname before marriage of a married woman or a widow"
         },
         "alias": {
           "$ref": "#/$defs/text",
-          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+          "description": "otherwise, vulgo, house name: the other name, literally"
         },
-        "povolani": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "povolání"
+        "occupation": {
+          "$ref": "#/$defs/converted",
+          "description": "occupation"
         },
-        "postaveni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "domkář, láník, měšťan; odděluje se od povolání při převodu"
+        "social_status": {
+          "$ref": "#/$defs/converted",
+          "description": "domkář, láník, měšťan; separated from the occupation during conversion"
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "zemrel": {
+        "died": {
           "const": true,
-          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
         },
-        "pribuzni": {
+        "relatives": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/pribuzny"
+            "$ref": "#/$defs/relative"
           },
-          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
         },
-        "osoba_id": {
+        "person_id": {
           "type": "integer",
           "minimum": 1,
-          "description": "id osoby ve slovníku farnosti; plní se z jejích dokladů"
+          "description": "person's id in the parish dictionary; filled in from its evidence"
         },
-        "osoba_nejista": {
+        "person_uncertain": {
           "const": true,
-          "description": "totožnost je jen domněnka"
+          "description": "the identity is only a guess"
         },
-        "stav": {
+        "marital_status": {
           "type": "string",
-          "pattern": "^((svobodny|zenaty|vdana|vdovec|vdova|rozvedeny)\\??|\\?)$"
+          "pattern": "^((single|married_man|married_woman|widower|widow|divorced)\\??|\\?)$"
         },
-        "vek": {
-          "$ref": "#/$defs/vek"
+        "age": {
+          "$ref": "#/$defs/age"
         },
-        "pohlavi": {
+        "sex": {
           "enum": [
             "m",
-            "z"
+            "f"
           ]
         }
       }
     },
-    "pribuzny": {
+    "relative": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "vztah"
+        "relationship"
       ],
       "properties": {
         "id": {
           "type": "integer",
           "minimum": 1,
-          "description": "stálé číslo osoby v seznamu; nepřečíslovává se"
+          "description": "permanent number of the person in the list; never renumbered"
         },
-        "vztah": {
+        "relationship": {
           "type": "string",
-          "pattern": "^((otec|matka|manzel|manzelka|syn|dcera|bratr|sestra|ded|babicka|vnuk|vnucka|stryc|teta|synovec|neter|zet|snacha|tchan|tchyne|svagr|svagrova|otcim|macecha|pastorek|pastorkyne|jiny)\\??|\\?)$",
-          "description": "kým je tato osoba té, u které je zapsaná (otec, matka, manzel, manzelka, syn, dcera, bratr, sestra, ded, babicka, vnuk, vnucka, stryc, teta, synovec, neter, zet, snacha, tchan, tchyne, svagr, svagrova, otcim, macecha, pastorek, pastorkyne, jiny); u „Tochter des Johann“ je Johann otec"
+          "pattern": "^((father|mother|husband|wife|son|daughter|brother|sister|grandfather|grandmother|grandson|granddaughter|uncle|aunt|nephew|niece|son_in_law|daughter_in_law|father_in_law|mother_in_law|brother_in_law|sister_in_law|stepfather|stepmother|stepson|stepdaughter|other)\\??|\\?)$",
+          "description": "what this person is to the one they are written with (father, mother, husband, wife, son, daughter, brother, sister, grandfather, grandmother, grandson, granddaughter, uncle, aunt, nephew, niece, son_in_law, daughter_in_law, father_in_law, mother_in_law, brother_in_law, sister_in_law, stepfather, stepmother, stepson, stepdaughter, other); in \"Tochter des Johann\", Johann is father"
         },
-        "vztah_zapis": {
+        "relationship_text": {
           "$ref": "#/$defs/text",
-          "description": "doslovná slova o vztahu: „Tochter des“, „hinterl. Wittwe“; u jiny povinné"
+          "description": "literal words about the relationship: \"Tochter des\", \"hinterl. Wittwe\"; required with other"
         },
-        "jmeno": {
-          "$ref": "#/$defs/prevedeno"
+        "given_name": {
+          "$ref": "#/$defs/converted"
         },
-        "prijmeni": {
-          "$ref": "#/$defs/prevedeno"
+        "surname": {
+          "$ref": "#/$defs/converted"
         },
-        "rodne_prijmeni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "příjmení za svobodna u vdané ženy a vdovy"
+        "maiden_surname": {
+          "$ref": "#/$defs/converted",
+          "description": "surname before marriage of a married woman or a widow"
         },
         "alias": {
           "$ref": "#/$defs/text",
-          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+          "description": "otherwise, vulgo, house name: the other name, literally"
         },
-        "povolani": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "povolání"
+        "occupation": {
+          "$ref": "#/$defs/converted",
+          "description": "occupation"
         },
-        "postaveni": {
-          "$ref": "#/$defs/prevedeno",
-          "description": "domkář, láník, měšťan; odděluje se od povolání při převodu"
+        "social_status": {
+          "$ref": "#/$defs/converted",
+          "description": "domkář, láník, měšťan; separated from the occupation during conversion"
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "zemrel": {
+        "died": {
           "const": true,
-          "description": "zápis o osobě říká, že už nežije: weiland, seel., po neb., defunctus"
+          "description": "the entry says the person is dead: weiland, seel., po neb., defunctus"
         },
-        "pribuzni": {
+        "relatives": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/pribuzny"
+            "$ref": "#/$defs/relative"
           },
-          "description": "lidé uvedení k této osobě: rodiče ženicha, bývalý manžel vdovy, prarodiče dítěte u otce a matky, manžel kmotry"
+          "description": "people named with this person: parents of the groom, late husband of a widow, grandparents of the child with father and mother, husband of a godmother"
         },
-        "osoba_id": {
+        "person_id": {
           "type": "integer",
           "minimum": 1,
-          "description": "id osoby ve slovníku farnosti; plní se z jejích dokladů"
+          "description": "person's id in the parish dictionary; filled in from its evidence"
         },
-        "osoba_nejista": {
+        "person_uncertain": {
           "const": true,
-          "description": "totožnost je jen domněnka"
+          "description": "the identity is only a guess"
         },
-        "stav": {
+        "marital_status": {
           "type": "string",
-          "pattern": "^((svobodny|zenaty|vdana|vdovec|vdova|rozvedeny)\\??|\\?)$"
+          "pattern": "^((single|married_man|married_woman|widower|widow|divorced)\\??|\\?)$"
         }
       }
     },
-    "dite": {
+    "child": {
       "type": "object",
       "additionalProperties": false,
       "properties": {
-        "jmeno": {
-          "$ref": "#/$defs/prevedeno"
+        "given_name": {
+          "$ref": "#/$defs/converted"
         },
-        "prijmeni": {
-          "$ref": "#/$defs/prevedeno"
+        "surname": {
+          "$ref": "#/$defs/converted"
         },
         "alias": {
           "$ref": "#/$defs/text",
-          "description": "jinak, vulgo, po chalupě: druhé jméno doslova"
+          "description": "otherwise, vulgo, house name: the other name, literally"
         },
-        "osoba_id": {
+        "person_id": {
           "type": "integer",
           "minimum": 1,
-          "description": "id osoby ve slovníku farnosti; plní se z jejích dokladů"
+          "description": "person's id in the parish dictionary; filled in from its evidence"
         },
-        "osoba_nejista": {
+        "person_uncertain": {
           "const": true,
-          "description": "totožnost je jen domněnka"
+          "description": "the identity is only a guess"
         },
-        "pohlavi": {
+        "sex": {
           "enum": [
             "m",
-            "z"
+            "f"
           ]
         },
-        "manzelske": {
+        "legitimate": {
           "type": "boolean"
         }
       }
     },
-    "narozeni": {
+    "birth": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "sken",
-        "poradi",
-        "typ",
-        "strana",
-        "vyrez",
-        "dite"
+        "scan",
+        "order",
+        "type",
+        "page",
+        "crop",
+        "child"
       ],
       "properties": {
-        "typ": {
-          "const": "narozeni"
+        "type": {
+          "const": "birth"
         },
         "id": {
           "$ref": "#/$defs/text",
-          "description": "id skenu a číslo záznamu: 0012-3; v rámci knihy stálé"
+          "description": "scan id and record number: 0012-3; permanent within the book"
         },
-        "sken": {
+        "scan": {
           "$ref": "#/$defs/text",
-          "description": "id skenu ze seznamu skeny"
+          "description": "scan id from the scans list"
         },
-        "poradi": {
+        "order": {
           "type": "integer",
           "minimum": 1,
-          "description": "pořadí na skenu"
+          "description": "order on the scan"
         },
-        "rok": {
-          "$ref": "#/$defs/cislo"
+        "year": {
+          "$ref": "#/$defs/number"
         },
-        "strana": {
+        "page": {
           "enum": [
-            "vlevo",
-            "vpravo",
-            "cela"
+            "left",
+            "right",
+            "full"
           ],
-          "description": "cela = sken s jedinou stranou"
+          "description": "full = a scan with a single page"
         },
         "folio": {
           "$ref": "#/$defs/text"
         },
-        "vyrez": {
+        "crop": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/vyrez"
+            "$ref": "#/$defs/crop"
           },
           "minItems": 1
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "stav_zapisu": {
+        "entry_state": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "druh",
-            "duvod"
+            "kind",
+            "reason"
           ],
           "properties": {
-            "druh": {
+            "kind": {
               "enum": [
-                "skrtnuty",
-                "zdvojeny",
-                "necitelny"
+                "crossed_out",
+                "duplicate",
+                "illegible"
               ]
             },
-            "duvod": {
+            "reason": {
               "$ref": "#/$defs/text"
             }
           },
-          "description": "jen u nezvyklého zápisu; do počtu strany se započítává"
+          "description": "only for an unusual entry; it does count towards the page's total"
         },
-        "pripisky": {
+        "annotations": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "zapis"
+              "written"
             ],
             "properties": {
-              "zapis": {
+              "written": {
                 "$ref": "#/$defs/text"
               },
-              "datum": {
-                "$ref": "#/$defs/datum"
+              "date": {
+                "$ref": "#/$defs/date"
               }
             }
           },
-          "description": "dodatečně připsané: úmrtí dítěte (†), legitimace, sňatek; zapis doslova, datum události"
+          "description": "added later: death of the child (†), legitimation, marriage; written literally, date of the event"
         },
-        "poznamky": {
+        "notes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/text"
           }
         },
-        "jina_cteni": {
+        "other_readings": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "pole",
-              "cteni"
+              "field",
+              "reading"
             ],
             "properties": {
-              "pole": {
+              "field": {
                 "type": "string",
                 "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
-                "description": "cesta k nejistému poli, v závorce id osoby: otec.prijmeni, kmotri[1].prijmeni, zenich.pribuzni[2].jmeno"
+                "description": "path to the uncertain field, person's id in brackets: father.surname, godparents[1].surname, groom.relatives[2].given_name"
               },
-              "cteni": {
+              "reading": {
                 "$ref": "#/$defs/text"
               }
             }
           }
         },
-        "datum_narozeni": {
-          "$ref": "#/$defs/datum"
+        "birth_date": {
+          "$ref": "#/$defs/date"
         },
-        "datum_krtu": {
-          "$ref": "#/$defs/datum"
+        "baptism_date": {
+          "$ref": "#/$defs/date"
         },
-        "dite": {
-          "$ref": "#/$defs/dite"
+        "child": {
+          "$ref": "#/$defs/child"
         },
-        "otec": {
-          "$ref": "#/$defs/osoba"
+        "father": {
+          "$ref": "#/$defs/person"
         },
-        "matka": {
-          "$ref": "#/$defs/osoba"
+        "mother": {
+          "$ref": "#/$defs/person"
         },
-        "kmotri": {
+        "godparents": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ucastnik"
+            "$ref": "#/$defs/participant"
           }
         },
-        "vicercata": {
-          "$ref": "#/$defs/vicercata"
+        "multiple_birth": {
+          "$ref": "#/$defs/multiple_birth"
         }
       }
     },
-    "snatek": {
+    "marriage": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "sken",
-        "poradi",
-        "typ",
-        "strana",
-        "vyrez",
-        "zenich",
-        "nevesta"
+        "scan",
+        "order",
+        "type",
+        "page",
+        "crop",
+        "groom",
+        "bride"
       ],
       "properties": {
-        "typ": {
-          "const": "snatek"
+        "type": {
+          "const": "marriage"
         },
         "id": {
           "$ref": "#/$defs/text",
-          "description": "id skenu a číslo záznamu: 0012-3; v rámci knihy stálé"
+          "description": "scan id and record number: 0012-3; permanent within the book"
         },
-        "sken": {
+        "scan": {
           "$ref": "#/$defs/text",
-          "description": "id skenu ze seznamu skeny"
+          "description": "scan id from the scans list"
         },
-        "poradi": {
+        "order": {
           "type": "integer",
           "minimum": 1,
-          "description": "pořadí na skenu"
+          "description": "order on the scan"
         },
-        "rok": {
-          "$ref": "#/$defs/cislo"
+        "year": {
+          "$ref": "#/$defs/number"
         },
-        "strana": {
+        "page": {
           "enum": [
-            "vlevo",
-            "vpravo",
-            "cela"
+            "left",
+            "right",
+            "full"
           ],
-          "description": "cela = sken s jedinou stranou"
+          "description": "full = a scan with a single page"
         },
         "folio": {
           "$ref": "#/$defs/text"
         },
-        "vyrez": {
+        "crop": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/vyrez"
+            "$ref": "#/$defs/crop"
           },
           "minItems": 1
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "stav_zapisu": {
+        "entry_state": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "druh",
-            "duvod"
+            "kind",
+            "reason"
           ],
           "properties": {
-            "druh": {
+            "kind": {
               "enum": [
-                "skrtnuty",
-                "zdvojeny",
-                "necitelny"
+                "crossed_out",
+                "duplicate",
+                "illegible"
               ]
             },
-            "duvod": {
+            "reason": {
               "$ref": "#/$defs/text"
             }
           },
-          "description": "jen u nezvyklého zápisu; do počtu strany se započítává"
+          "description": "only for an unusual entry; it does count towards the page's total"
         },
-        "pripisky": {
+        "annotations": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "zapis"
+              "written"
             ],
             "properties": {
-              "zapis": {
+              "written": {
                 "$ref": "#/$defs/text"
               },
-              "datum": {
-                "$ref": "#/$defs/datum"
+              "date": {
+                "$ref": "#/$defs/date"
               }
             }
           },
-          "description": "dodatečně připsané: úmrtí dítěte (†), legitimace, sňatek; zapis doslova, datum události"
+          "description": "added later: death of the child (†), legitimation, marriage; written literally, date of the event"
         },
-        "poznamky": {
+        "notes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/text"
           }
         },
-        "jina_cteni": {
+        "other_readings": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "pole",
-              "cteni"
+              "field",
+              "reading"
             ],
             "properties": {
-              "pole": {
+              "field": {
                 "type": "string",
                 "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
-                "description": "cesta k nejistému poli, v závorce id osoby: otec.prijmeni, kmotri[1].prijmeni, zenich.pribuzni[2].jmeno"
+                "description": "path to the uncertain field, person's id in brackets: father.surname, godparents[1].surname, groom.relatives[2].given_name"
               },
-              "cteni": {
+              "reading": {
                 "$ref": "#/$defs/text"
               }
             }
           }
         },
-        "datum": {
-          "$ref": "#/$defs/datum"
+        "date": {
+          "$ref": "#/$defs/date"
         },
-        "zenich": {
-          "$ref": "#/$defs/osoba_se_stavem"
+        "groom": {
+          "$ref": "#/$defs/person_with_marital_status"
         },
-        "nevesta": {
-          "$ref": "#/$defs/osoba_se_stavem"
+        "bride": {
+          "$ref": "#/$defs/person_with_marital_status"
         },
-        "svedci": {
+        "witnesses": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/ucastnik"
+            "$ref": "#/$defs/participant"
           }
         }
       }
     },
-    "umrti": {
+    "death": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "sken",
-        "poradi",
-        "typ",
-        "strana",
-        "vyrez",
-        "zemrely"
+        "scan",
+        "order",
+        "type",
+        "page",
+        "crop",
+        "deceased"
       ],
       "properties": {
-        "typ": {
-          "const": "umrti"
+        "type": {
+          "const": "death"
         },
         "id": {
           "$ref": "#/$defs/text",
-          "description": "id skenu a číslo záznamu: 0012-3; v rámci knihy stálé"
+          "description": "scan id and record number: 0012-3; permanent within the book"
         },
-        "sken": {
+        "scan": {
           "$ref": "#/$defs/text",
-          "description": "id skenu ze seznamu skeny"
+          "description": "scan id from the scans list"
         },
-        "poradi": {
+        "order": {
           "type": "integer",
           "minimum": 1,
-          "description": "pořadí na skenu"
+          "description": "order on the scan"
         },
-        "rok": {
-          "$ref": "#/$defs/cislo"
+        "year": {
+          "$ref": "#/$defs/number"
         },
-        "strana": {
+        "page": {
           "enum": [
-            "vlevo",
-            "vpravo",
-            "cela"
+            "left",
+            "right",
+            "full"
           ],
-          "description": "cela = sken s jedinou stranou"
+          "description": "full = a scan with a single page"
         },
         "folio": {
           "$ref": "#/$defs/text"
         },
-        "vyrez": {
+        "crop": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/vyrez"
+            "$ref": "#/$defs/crop"
           },
           "minItems": 1
         },
-        "obec": {
-          "$ref": "#/$defs/prevedeno"
+        "place": {
+          "$ref": "#/$defs/converted"
         },
-        "cislo_domu": {
+        "house_number": {
           "$ref": "#/$defs/text"
         },
-        "stav_zapisu": {
+        "entry_state": {
           "type": "object",
           "additionalProperties": false,
           "required": [
-            "druh",
-            "duvod"
+            "kind",
+            "reason"
           ],
           "properties": {
-            "druh": {
+            "kind": {
               "enum": [
-                "skrtnuty",
-                "zdvojeny",
-                "necitelny"
+                "crossed_out",
+                "duplicate",
+                "illegible"
               ]
             },
-            "duvod": {
+            "reason": {
               "$ref": "#/$defs/text"
             }
           },
-          "description": "jen u nezvyklého zápisu; do počtu strany se započítává"
+          "description": "only for an unusual entry; it does count towards the page's total"
         },
-        "pripisky": {
+        "annotations": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "zapis"
+              "written"
             ],
             "properties": {
-              "zapis": {
+              "written": {
                 "$ref": "#/$defs/text"
               },
-              "datum": {
-                "$ref": "#/$defs/datum"
+              "date": {
+                "$ref": "#/$defs/date"
               }
             }
           },
-          "description": "dodatečně připsané: úmrtí dítěte (†), legitimace, sňatek; zapis doslova, datum události"
+          "description": "added later: death of the child (†), legitimation, marriage; written literally, date of the event"
         },
-        "poznamky": {
+        "notes": {
           "type": "array",
           "items": {
             "$ref": "#/$defs/text"
           }
         },
-        "jina_cteni": {
+        "other_readings": {
           "type": "array",
           "items": {
             "type": "object",
             "additionalProperties": false,
             "required": [
-              "pole",
-              "cteni"
+              "field",
+              "reading"
             ],
             "properties": {
-              "pole": {
+              "field": {
                 "type": "string",
                 "pattern": "^[a-z_]+(\\[[0-9]+\\])?(\\.[a-z_]+(\\[[0-9]+\\])?)*$",
-                "description": "cesta k nejistému poli, v závorce id osoby: otec.prijmeni, kmotri[1].prijmeni, zenich.pribuzni[2].jmeno"
+                "description": "path to the uncertain field, person's id in brackets: father.surname, godparents[1].surname, groom.relatives[2].given_name"
               },
-              "cteni": {
+              "reading": {
                 "$ref": "#/$defs/text"
               }
             }
           }
         },
-        "datum_umrti": {
-          "$ref": "#/$defs/datum"
+        "death_date": {
+          "$ref": "#/$defs/date"
         },
-        "datum_pohrbu": {
-          "$ref": "#/$defs/datum"
+        "burial_date": {
+          "$ref": "#/$defs/date"
         },
-        "zemrely": {
-          "$ref": "#/$defs/zemrely"
+        "deceased": {
+          "$ref": "#/$defs/deceased"
         },
-        "pricina_umrti": {
+        "cause_of_death": {
           "$ref": "#/$defs/text",
-          "description": "nemoc a druh smrti, doslova"
+          "description": "illness and manner of death, literally"
         }
       }
     },
-    "vicercata": {
+    "multiple_birth": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "pocet"
+        "count"
       ],
       "properties": {
-        "pocet": {
+        "count": {
           "type": "integer",
           "minimum": 2,
           "maximum": 6,
-          "description": "kolik dětí se narodilo: 2 = dvojčata, 3 = trojčata"
+          "description": "how many children were born: 2 = twins, 3 = triplets"
         },
-        "sourozenci": {
+        "siblings": {
           "type": "array",
           "items": {
             "type": "string",
             "pattern": "^[0-9]{4}-[0-9]+$"
           },
           "minItems": 1,
-          "description": "id záznamů ostatních dětí; chybí = zápis sourozence v knize není nebo se zatím nenašel"
+          "description": "ids of the other children's records; missing = the sibling's entry is not in the book or has not been found yet"
         },
-        "zapis": {
+        "written": {
           "$ref": "#/$defs/text",
-          "description": "jak to v knize stojí: Zwillinge, gemelli"
+          "description": "as it stands in the book: Zwillinge, gemelli"
         },
-        "nejiste": {
+        "uncertain": {
           "const": true,
-          "description": "zápis to neříká, plyne to jen ze stejných rodičů a data"
+          "description": "the entry does not say so, it only follows from the same parents and date"
         }
       },
-      "description": "dítě z vícerčat; každé má vlastní záznam a odkazy vedou oběma směry"
+      "description": "a child of a multiple birth; each has its own record and the links go both ways"
     },
-    "zaznam": {
+    "record": {
       "oneOf": [
         {
-          "$ref": "#/$defs/narozeni"
+          "$ref": "#/$defs/birth"
         },
         {
-          "$ref": "#/$defs/snatek"
+          "$ref": "#/$defs/marriage"
         },
         {
-          "$ref": "#/$defs/umrti"
+          "$ref": "#/$defs/death"
         }
       ]
     },
-    "strana": {
+    "page": {
       "type": "object",
       "additionalProperties": false,
       "required": [
-        "strana",
-        "pocet"
+        "page",
+        "count"
       ],
       "properties": {
-        "strana": {
+        "page": {
           "enum": [
-            "vlevo",
-            "vpravo",
-            "cela"
+            "left",
+            "right",
+            "full"
           ],
-          "description": "cela = sken s jedinou stranou"
+          "description": "full = a scan with a single page"
         },
         "folio": {
           "$ref": "#/$defs/text"
         },
-        "pocet": {
+        "count": {
           "type": "integer",
           "minimum": 0,
-          "description": "záznamy, které na straně začínají, napočítané před čtením"
+          "description": "records that begin on the page, counted before reading"
         }
       }
     },
-    "sken": {
+    "scan": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "soubor",
-        "sirka",
-        "vyska",
-        "strany"
+        "file",
+        "width",
+        "height",
+        "pages"
       ],
       "properties": {
         "id": {
           "$ref": "#/$defs/text"
         },
-        "soubor": {
+        "file": {
           "$ref": "#/$defs/text",
-          "description": "název souboru původního skenu"
+          "description": "file name of the original scan"
         },
-        "stranka_pdf": {
+        "pdf_page": {
           "type": "integer",
           "minimum": 1
         },
-        "snimek": {
+        "image_number": {
           "type": [
             "integer",
             "null"
           ],
-          "description": "číslo snímku z archivu; jen dodané uživatelem"
+          "description": "image number from the archive; only when supplied by the user"
         },
-        "sirka": {
+        "width": {
           "type": "integer",
           "minimum": 1
         },
-        "vyska": {
+        "height": {
           "type": "integer",
           "minimum": 1
         },
         "url": {
           "$ref": "#/$defs/text"
         },
-        "strany": {
+        "pages": {
           "type": "array",
           "items": {
-            "$ref": "#/$defs/strana"
+            "$ref": "#/$defs/page"
           },
           "minItems": 1,
           "maxItems": 2
         },
-        "duvod": {
+        "reason": {
           "$ref": "#/$defs/text"
         }
       }
     },
-    "kniha": {
+    "book": {
       "type": "object",
       "additionalProperties": false,
       "required": [
         "id",
-        "nazev"
+        "name"
       ],
       "properties": {
         "id": {
           "type": "string",
           "pattern": "^[a-z0-9][a-z0-9_-]*$",
-          "description": "stálé id knihy: lhota-1234"
+          "description": "permanent id of the book: lhota-1234"
         },
-        "nazev": {
+        "name": {
           "$ref": "#/$defs/text"
         },
-        "farnost": {
+        "parish": {
           "type": [
             "string",
             "null"
           ]
         },
-        "farnost_id": {
+        "parish_id": {
           "type": [
             "string",
             "null"
           ]
         },
-        "archiv": {
+        "archive": {
           "type": [
             "string",
             "null"
           ]
         },
-        "signatura": {
+        "shelfmark": {
           "type": [
             "string",
             "null"
@@ -1095,7 +1095,7 @@
             "null"
           ]
         },
-        "poznamka": {
+        "note": {
           "type": [
             "string",
             "null"

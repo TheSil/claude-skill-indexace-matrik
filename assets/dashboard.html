@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Průběh přepisu</title>
+<!-- A finished part of the skill, do not edit. scripts/progress.py supplies the data in dashboard/. -->
+<style>
+:root{color-scheme:light dark;
+ --bg:light-dark(#fff,#17131b);--surface:light-dark(#f4f1f5,#211b27);--ink:light-dark(#241a2b,#efe9f2);
+ --muted:light-dark(#6a5f72,#a99db2);--line:light-dark(#ddd5e1,#3a3142);
+ --accent:light-dark(#5a2f78,#c6a3de);
+ --waiting:light-dark(#cfcad2,#4b4551);--assigned:light-dark(#4a90e2,#2a6cc4);--reading:light-dark(#eda100,#cc9000);
+ --read:light-dark(#1a8a4a,#12803f);--verified:light-dark(#7a35b8,#b682e4);
+ --alert:light-dark(#c42a1c,#ff7a66);--alert-bg:light-dark(#fbe6e3,#47201d);--selection:light-dark(#efe5f5,#352742);
+ --desk:#120d16;
+ --ui:"Bahnschrift","DIN Alternate","Segoe UI",system-ui,sans-serif;--text:"Segoe UI",system-ui,sans-serif;
+ --serif:"Constantia","Iowan Old Style","Palatino Linotype",Georgia,serif}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--text);display:grid;
+ grid-template-rows:auto auto minmax(0,1fr)}
+button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;
+ padding:5px 11px;cursor:pointer}
+button:hover{border-color:var(--accent)}button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
+:focus-visible{outline:2px solid var(--alert);outline-offset:2px}
+h1,h2,p{margin:0}
+.t{color:var(--muted)}.q{color:var(--alert);font-weight:700}
+
+/* header */
+header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 34px;padding:16px 22px 12px}
+header>div:first-child{flex:1 1 300px}
+h1{font:600 24px/1.15 var(--ui)}
+#phase{margin-top:5px;font-size:14px}#phase b{color:var(--ink);white-space:nowrap}#change{font-size:13px}
+.number{font:600 27px/1 var(--ui);font-variant-numeric:tabular-nums}
+.number small{font-size:15px;font-weight:400;color:var(--muted)}
+.number+span{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
+
+/* spine of the book: one strip per scan, in the order of the book */
+#book{padding:0 22px 12px}
+#spine{display:grid;gap:3px 0}
+#spine div{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);height:34px}
+/* status shows in colour and height: waiting low, assigned half, reading and finished full */
+#spine i{--c:var(--waiting);--h:22%;background:linear-gradient(0deg,var(--c) var(--h),transparent var(--h));
+ border-right:1px solid var(--bg);cursor:pointer;position:relative}
+#spine i.assigned{--c:var(--assigned);--h:55%}#spine i.reading{--c:var(--reading);--h:100%}
+#spine i.read{--c:var(--read);--h:100%}#spine i.verified{--c:var(--verified);--h:100%}
+#spine i.uncertain::after{content:"";position:absolute;left:0;right:0;top:0;height:7px;background:var(--alert);
+ border-bottom:2px solid var(--bg)}
+#spine i:hover{opacity:.7}
+#spine i.selected{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--ink);z-index:2}
+#legend{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:8px;font-size:13px;color:var(--muted)}
+#legend span::before{content:"";display:inline-block;width:11px;height:11px;margin-right:6px;
+ vertical-align:-1px;background:var(--c)}
+#legend span.n::before{height:5px;vertical-align:3px}
+#hovered{margin-left:auto;color:var(--ink)}
+
+/* workspace */
+main{display:grid;grid-template-columns:258px minmax(0,1fr) minmax(330px,27vw);border-top:1px solid var(--line)}
+main>*{overflow:auto}
+h2{font:600 16px/1.2 var(--ui)}
+#people{padding:14px 16px 20px 22px;border-right:1px solid var(--line)}
+.agent{padding:11px 0;border-bottom:1px solid var(--line)}
+.agent b{font-weight:600}.agent.finished{color:var(--muted)}
+.agent .row{display:flex;justify-content:space-between;gap:8px}
+.agent .bar{height:6px;margin:6px 0;background:var(--waiting)}
+.agent .bar i{display:block;height:100%;background:var(--read)}
+.agent p{font-size:13px;color:var(--muted)}
+.agent button{padding:0;border:0;color:var(--accent);text-decoration:underline;text-underline-offset:3px}
+#messages{margin:8px 0 0;padding:0;list-style:none;font-size:13px}
+#messages li{padding:6px 0;border-bottom:1px solid var(--line)}
+#messages time{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
+
+#desk{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:var(--desk);color:#f1eaf5;color-scheme:dark}
+#toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px}
+#toolbar button{border-color:#4b3f56}#toolbar button[aria-pressed=true]{background:#f1eaf5;color:#1c1422}
+#toolbar strong{font:600 19px/1 var(--ui);font-variant-numeric:tabular-nums}
+#toolbar .t{color:#b3a6be;flex:1 1 120px;font-size:14px}
+#canvas{position:relative;overflow:hidden;cursor:grab;touch-action:none}
+#canvas.dragging{cursor:grabbing}
+#sheet{position:absolute;left:0;top:0;transform-origin:0 0}
+#sheet img{display:block;width:100%;height:100%;user-select:none;-webkit-user-drag:none}
+#sheet svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#sheet rect{fill:transparent;stroke:#7b3fb0;stroke-width:2;vector-effect:non-scaling-stroke;cursor:pointer}
+#sheet rect.n{stroke:#d5301f}
+#sheet rect.on{fill:rgba(255,214,60,.2);stroke-width:4}
+#sheet span{position:absolute;transform-origin:0 0;padding:1px 6px;background:#7b3fb0;color:#fff;
+ font:600 13px/1.4 var(--ui);pointer-events:none}
+#sheet span.n{background:#d5301f}
+.no-frames rect:not(.on),.no-frames #sheet span{display:none}
+#empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#b3a6be;padding:20px;pointer-events:none}
+
+#transcript{border-left:1px solid var(--line);padding-bottom:30px}
+#transcript-head{position:sticky;top:0;z-index:1;background:var(--bg);padding:13px 18px 10px;border-bottom:1px solid var(--line)}
+#transcript-head p{font-size:13px;color:var(--muted);margin-top:3px}
+article{padding:11px 18px 12px;border-bottom:1px solid var(--line);cursor:pointer}
+article:hover,article.on{background:var(--selection)}
+article.new{animation:appear 2.5s}@keyframes appear{from{background:var(--alert-bg)}}
+article header{padding:0;display:flex;gap:4px 9px;align-items:baseline;font-size:13px;color:var(--muted)}
+article header b{font:600 17px/1 var(--ui);color:var(--ink)}
+article .status{background:var(--alert-bg);color:var(--alert);padding:0 7px;border-radius:4px}
+dl{display:grid;grid-template-columns:minmax(80px,30%) minmax(0,1fr);gap:3px 10px;margin:7px 0 0}
+dt{font-size:13px;color:var(--muted);padding-top:3px;line-height:1.3}
+dd{margin:0;font:17px/1.35 var(--serif);font-variant-numeric:lining-nums}dd small{font-size:14px;color:var(--muted);display:block}
+article i{font:600 14px/1.35 var(--ui);color:var(--accent)}dd i{display:block}
+.u1{padding-left:11px;border-left:2px solid var(--line)}
+dd.small{font-size:15px}
+.other{margin-top:6px;font-size:13px;color:var(--alert)}
+.remarks{padding:12px 18px;font-size:13px;color:var(--muted)}.remarks li{margin:4px 0}.remarks ul{padding-left:17px;margin:4px 0}
+
+@media(max-width:1080px){
+ html,body{height:auto}body{display:block}
+ main{display:flex;flex-direction:column}main>*{overflow:visible}
+ #desk{order:1;height:min(66vh,92vw)}#transcript{order:2;border-left:0}#people{order:3;border-right:0;border-top:1px solid var(--line);padding-right:22px}
+ .number,h1{font-size:23px}
+}
+@media(prefers-reduced-motion:reduce){article.new{animation:none}}
+</style>
+</head>
+<body>
+<header>
+ <div><h1 id="title">Průběh přepisu</h1><p id="phase" class="t">Čekám na data ze složky dashboard…</p><p id="change" class="t"></p></div>
+ <div><div class="number" id="n-scans"></div><span id="n-scans-label">přečtených skenů</span></div>
+ <div><div class="number" id="n-records"></div><span id="unit">záznamů</span></div>
+ <div><div class="number" id="n-uncertain"></div><span>nejistých údajů</span></div>
+ <div><div class="number" id="n-time"></div><span id="n-time-label">uplynulo</span></div>
+ <div><div class="number" id="n-left"></div><span id="n-left-label">do konce čtení</span></div>
+</header>
+<section id="book" aria-label="Kniha sken po skenu">
+ <div id="spine"></div>
+ <div id="legend">
+  <span style="--c:var(--waiting)">čeká</span><span style="--c:var(--assigned)">přiděleno</span>
+  <span style="--c:var(--reading)">právě se čte</span><span style="--c:var(--read)">přečteno</span>
+  <span style="--c:var(--verified)">ověřeno druhým</span><span class="n" style="--c:var(--alert)">má otazníky</span>
+  <div id="hovered"></div>
+ </div>
+</section>
+<main>
+ <aside id="people"><h2>Kdo na čem pracuje</h2><div id="agents"></div>
+  <h2 style="margin-top:20px">Hlášení</h2><ul id="messages"></ul></aside>
+ <section id="desk" aria-label="Sken">
+  <div id="toolbar">
+   <button id="b-back" aria-label="Předchozí sken">‹</button><strong id="s-id">–</strong>
+   <button id="b-next" aria-label="Další sken">›</button><span class="t" id="s-caption"></span>
+   <button id="b-live" aria-pressed="true" title="Přeskakuje na sken, do kterého čtenář právě něco zapsal">Sledovat čtení</button>
+   <button id="b-frames" aria-pressed="true">Výřezy</button>
+   <button id="b-whole">Celý sken</button>
+  </div>
+  <div id="canvas"><div id="sheet" hidden><img id="image" alt="Sken stránky"><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+   <div id="empty">Vyber sken v horním pruhu.</div></div>
+ </section>
+ <section id="transcript" aria-label="Přepis"><div id="transcript-head"><h2>Přepis</h2><p id="r-caption"></p></div>
+  <div id="records"></div></section>
+</main>
+<script>
+{
+const $=i=>document.getElementById(i), esc=t=>String(t??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const marked=t=>esc(t).replace(/\?/g,'<span class="q">?</span>');
+const number=n=>(n??0).toLocaleString('cs-CZ');
+const duration=s=>{const m=Math.max(0,Math.round(s/60)),h=Math.floor(m/60);return h?`${h} h ${m%60} min`:`${m} min`};
+const clock=d=>d.toLocaleTimeString('cs-CZ',{hour:'2-digit',minute:'2-digit'});
+const czechDate=t=>{const m=/^(\d{4})-(\d\d)-(\d\d)$/.exec(t);return m?`${+m[3]}. ${+m[2]}. ${m[1]}`:t};
+let state=null,writtenAt='',selected=null,version=null,data=null,live=true,active=null,view={x:0,y:0,z:1},stamp='',zoomedIn=false,linked=location.hash.slice(1);
+
+/* data come as scripts, so that the page also works when opened straight from the disk */
+const load=src=>{const s=document.createElement('script');s.src=src+'?'+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)};
+window.STATE=(d,when)=>{const text=JSON.stringify(d);if(text===stamp)return;const first=!state;stamp=text;state=d;writtenAt=when;render(first)};
+window.SCAN=d=>{if(d.id!==selected)return;const previous=data&&data.id===d.id?data:null;data=d;renderRecords(previous);renderFrames()};
+
+function render(first){
+ const s=state.summary,pr=state.progress,after=afterReading();
+ $('title').textContent=state.book;
+ document.title=after?`${state.phaseNames[state.phase]}${pr?` ${pr.done}/${pr.total}`:''} – ${state.book}`:`${s.read}/${s.total} – ${state.book}`;
+ const [done,total]=after?pr?[pr.done,pr.total]:[]:[s.read,s.total];
+ $('n-scans').innerHTML=total==null?esc(state.phaseNames[state.phase]):`${number(done)} <small>z ${number(total)} · ${total?Math.floor(100*done/total):0} %</small>`;
+ $('n-scans-label').textContent=total==null?'právě probíhá':after?pr.unit:'přečtených skenů';
+ $('change').textContent=state.changed&&!state.ended?`Naposledy zapsáno ${clock(new Date(state.changed[0]))}: ${state.changed[1]}`:'';
+ $('unit').textContent=state.unit;$('n-records').textContent=number(s.records);$('n-uncertain').textContent=number(s.uncertain);
+ renderSpine();
+ $('agents').innerHTML=state.agents.slice().sort((a,b)=>!!a.finished-!!b.finished||b.has_started-a.has_started||b.assigned_at.localeCompare(a.assigned_at)).map(a=>{
+  const p=a.finished?100:a.done==null?0:100*a.done/a.total;
+  return `<div class="agent${a.finished?' finished':''}"><div class="row"><b>${esc(a.who)}</b><span>${a.finished?'hotovo':!a.has_started?'čeká':a.done==null?'pracuje':a.done+' z '+a.total}</span></div>
+  <div class="t">${esc(a.task)}, skeny ${esc(a.from)}${a.to!==a.from?'–'+esc(a.to):''}</div>
+  <div class="bar"><i style="width:${p}%"></i></div>${a.scan?`<div>čte <button data-scan="${esc(a.scan)}">${esc(a.scan)}</button></div>`:''}
+  ${a.message?`<p>${esc(a.message)}</p>`:''}</div>`}).join('')||'<p class="t" style="padding:10px 0">Zatím nikdo nedostal úsek.</p>';
+ $('messages').innerHTML=state.messages.slice().reverse().map(m=>`<li><time>${clock(new Date(m.when))}</time><b>${esc(m.who)}</b> ${esc(m.text)}</li>`).join('')||'<li class="t">Zatím nic.</li>';
+ renderTimes();
+ if(first&&state.scans.some(x=>x.id===linked)){follow(false);openScan(linked);return}
+ if(live){ // where something was written last
+  const n=latest();
+  if(n&&(n.id!==selected||versionOf(n)!==version)){openScan(n.id);return}
+  if(!selected&&state.scans[0])openScan(state.scans[0].id);
+ }else{const s=state.scans.find(x=>x.id===selected);if(s&&versionOf(s)!==version)openScan(selected);else describeSelected()}
+}
+const latest=()=>state.scans.reduce((a,b)=>b.v>(a?a.v:0)?b:a,null);
+function renderSpine(){
+ const n=state.scans.length,perRow=Math.max(20,Math.floor($('spine').clientWidth/6)),rows=Math.ceil(n/perRow),size=Math.ceil(n/rows);
+ let h='';for(let r=0;r<rows;r++)h+='<div>'+state.scans.slice(r*size,(r+1)*size).map(s=>
+  `<i data-scan="${esc(s.id)}" class="${s.status}${s.uncertain?' uncertain':''}${s.id===selected?' selected':''}"></i>`).join('')
+  +'<b></b>'.repeat(r===rows-1?rows*size-n:0)+'</div>';
+ $('spine').innerHTML=h;
+}
+const STATUS={waiting:'čeká na přidělení',assigned:'přiděleno',reading:'právě se čte',read:'přečteno',verified:'ověřeno druhým čtením'};
+const PAGES={full:'celá',left:'vlevo',right:'vpravo'};
+const caption=s=>`${STATUS[s.status]}${s.who?', '+s.who:''}${s.text?', '+s.text:''}${s.uncertain?`, nejistých údajů ${s.uncertain}`:''}`;
+function describeSelected(){const s=state.scans.find(x=>x.id===selected);if(!s)return;
+ $('s-id').textContent=s.id;$('s-caption').textContent=(s.folio?`folio ${s.folio} · `:'')+caption(s)}
+const afterReading=()=>!['preparation','reading','done'].includes(state.phase);
+function renderTimes(){if(!state)return;
+ const now=state.ended?new Date(state.ended):new Date(),after=afterReading(),pr=state.progress,log=state.phaseLog;
+ // how long each phase took; a phase may repeat, its times are added up
+ const took={};log.forEach(([f,from],i)=>took[f]=(took[f]||0)+((log[i+1]?new Date(log[i+1][1]):now)-new Date(from))/1000);
+ const keys=Object.keys(state.phaseNames);
+ $('phase').innerHTML=keys.filter(k=>k!=='done'||state.phase===k).map(k=>{const n=esc(state.phaseNames[k])+(took[k]!=null&&k!=='done'?' '+duration(took[k]):'');return k===state.phase?`<b>${n}</b>`:n}).join(' → ');
+ const total=state.started?duration((now-new Date(state.started))/1000):'–',inPhase=after&&log.length;
+ $('n-time').textContent=inPhase?duration((now-new Date(log.at(-1)[1]))/1000):total;
+ $('n-time-label').textContent=inPhase?`běží ${state.phaseNames[state.phase].toLowerCase()}, celkem ${total}`:'uplynulo';
+ const estimate=after?pr?.remaining:state.summary.remaining;
+ // the estimate belongs to the last writing of the data, count down from then on
+ const left=estimate==null?null:Math.max(60,estimate-(Date.now()-new Date(after?pr.when:writtenAt))/1000);
+ $('n-left').textContent=state.ended?'hotovo':left!=null?'asi '+duration(left):!after&&state.summary.read===state.summary.total?'přečteno':'–';
+ const until=after?'do konce tohoto kroku':'do konce čtení';
+ $('n-left-label').textContent=left!=null&&!state.ended?`${until}, kolem ${clock(new Date(Date.now()+left*1000))}`
+  :after&&pr&&pr.remaining==null&&pr.done<pr.total&&/úsek/.test(pr.unit)?'odhad bude po prvním hotovém úseku':until;
+}
+
+function openScan(id){
+ const s=state.scans.find(x=>x.id===id);if(!s)return;
+ const other=id!==selected;selected=id;version=versionOf(s);describeSelected();
+ if(other){
+  data=null;active=null;$('records').innerHTML='';$('sheet').querySelector('svg').innerHTML='';$('sheet').querySelectorAll('span').forEach(x=>x.remove());
+  $('r-caption').textContent=s.v?'':s.status==='reading'?'Přepis se tu objeví, až čtenář sken dočte.':'Tento sken se ještě nečetl.';$('transcript').scrollTop=0;history.replaceState(null,'','#'+id);
+  $('sheet').hidden=true;$('empty').textContent=s.image?'Načítám sken…':'Obrázek se připraví, až se sken začne číst.';
+  if(s.image)$('image').src=s.image;
+  document.querySelectorAll('#spine .selected').forEach(x=>x.classList.remove('selected'));
+  document.querySelector(`#spine [data-scan="${CSS.escape(id)}"]`)?.classList.add('selected');
+ }
+ if(s.v)load(`dashboard/${id}.js`);
+}
+$('image').onload=()=>{$('sheet').hidden=false;$('empty').textContent='';const o=$('image');$('sheet').style.width=o.naturalWidth+'px';$('sheet').style.height=o.naturalHeight+'px';showWhole();renderFrames()};
+$('image').onerror=()=>{$('sheet').hidden=true;$('empty').textContent='Sken se nepodařilo otevřít. Leží ještě na původním místě?'};
+
+function renderRecords(previous){
+ const known=new Set(previous?previous.records.map(r=>r.id):[]);
+ $('r-caption').textContent=data.pages.map(s=>`${PAGES[s[0]]??s[0]}${s[1]?', folio '+s[1]:''}: ${s[2]} zápisů`).join(' · ')+(data.reason?` · ${data.reason}`:'');
+ $('records').innerHTML=data.records.map(r=>`<article data-record="${esc(r.id)}" class="${previous&&!known.has(r.id)?'new':''}${r.id===active?' on':''}" tabindex="0">
+  <header><b>${esc(r.id)}</b><span>${esc(r.heading)}</span><span>${marked(czechDate(r.date))}</span><span>${marked(r.place)}${r.placeToday&&r.placeToday!==r.place?` <i>${marked(r.placeToday)}</i>`:''}</span>${r.status?`<span class="status">${esc(r.status)}</span>`:''}</header>
+  <dl>${r.people.map(o=>`<dt class="u${Math.min(o.level,1)}">${esc(o.role)}</dt><dd>${marked(o.name)}${o.today?`<i>${marked(o.today)}</i>`:''}${o.details.length?`<small>${o.details.map(marked).join(' · ')}</small>`:''}</dd>`).join('')}
+  ${r.extra.map(([k,v])=>`<dt>${esc(k)}</dt><dd class="small">${marked(czechDate(v))}</dd>`).join('')}</dl>
+  ${r.other.length?`<p class="other">${r.other.map(esc).join('<br>')}</p>`:''}</article>`).join('')
+  +(data.remarks.length?`<div class="remarks"><b>Vzkazy čtenáře</b><ul>${data.remarks.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:'');
+}
+function renderFrames(){
+ const l=$('sheet');l.querySelectorAll('span').forEach(x=>x.remove());if(!data)return;
+ l.querySelector('svg').innerHTML=data.records.map(r=>r.crop.map(v=>`<rect data-record="${esc(r.id)}" class="${r.uncertain?'n':''}${r.id===active?' on':''}" x="${+v.x0}" y="${+v.y0}" width="${v.x1-v.x0}" height="${v.y1-v.y0}"/>`).join('')).join('');
+ for(const r of data.records)for(const v of r.crop){const s=document.createElement('span');s.textContent=r.id;s.className=r.uncertain?'n':'';s.style.left=+v.x0+'%';s.style.top=+v.y0+'%';l.append(s)}
+ applyView();
+}
+function applyView(){const l=$('sheet');l.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;l.querySelectorAll('span').forEach(s=>s.style.transform=`scale(${1/view.z})`)}
+const fit=(x,y,w,h,margin)=>{const p=$('canvas'),z=Math.min((p.clientWidth-margin)/w,(p.clientHeight-margin)/h);view={z,x:(p.clientWidth-w*z)/2-x*z,y:(p.clientHeight-h*z)/2-y*z};applyView()};
+const showWhole=()=>{zoomedIn=false;const o=$('image');if(o.naturalWidth)fit(0,0,o.naturalWidth,o.naturalHeight,16)};
+function activate(id,{zoom=false,scroll=false}={}){
+ active=id;document.querySelectorAll('[data-record]').forEach(e=>e.classList.toggle('on',e.dataset.record===id));
+ if(scroll)document.querySelector(`article[data-record="${CSS.escape(id)}"]`)?.scrollIntoView({block:'nearest'});
+ const r=data?.records.find(x=>x.id===id),v=r?.crop[0],o=$('image');
+ if(zoom&&v&&o.naturalWidth)zoomedIn=true,fit(v.x0/100*o.naturalWidth,v.y0/100*o.naturalHeight,(v.x1-v.x0)/100*o.naturalWidth,(v.y1-v.y0)/100*o.naturalHeight,60);
+}
+const versionOf=s=>`${s.v}/${state.conversions||0}`; // the reading, or the conversions of names
+const follow=on=>{live=on;$('b-live').setAttribute('aria-pressed',on);if(on&&state){const n=latest();if(n)openScan(n.id)}};
+const step=k=>{const i=state?.scans.findIndex(s=>s.id===selected),s=state?.scans[i+k];if(s){follow(false);openScan(s.id)}};
+
+document.addEventListener('click',e=>{const t=e.target.closest('[data-scan]');if(t){follow(false);openScan(t.dataset.scan)}});
+$('spine').onmouseover=e=>{const s=state?.scans.find(x=>x.id===e.target.dataset?.scan);$('hovered').textContent=s?`Sken ${s.id}: ${caption(s)}`:''};
+$('spine').onmouseleave=()=>$('hovered').textContent='';
+$('b-back').onclick=()=>step(-1);$('b-next').onclick=()=>step(1);$('b-whole').onclick=showWhole;
+$('b-live').onclick=()=>follow(!live);
+$('b-frames').onclick=()=>{const off=$('canvas').classList.toggle('no-frames');$('b-frames').setAttribute('aria-pressed',!off)};
+const recordAt=e=>e.target.closest('article')?.dataset.record;
+$('records').onclick=e=>{const r=recordAt(e);if(r){follow(false);activate(r,{zoom:true})}};
+$('records').onmouseover=e=>{const r=recordAt(e);if(r&&r!==active)activate(r)};
+$('records').onkeydown=e=>{if(e.key==='Enter'){const r=recordAt(e);if(r)activate(r,{zoom:true})}};
+addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape')showWhole()});
+
+const cv=$('canvas');let drag=null;
+cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z=Math.min(6,Math.max(.03,view.z*Math.exp(-e.deltaY*.0015)));view.x=mx-(mx-view.x)*z/view.z;view.y=my-(my-view.y)*z/view.z;view.z=z;applyView()};
+cv.onpointerdown=e=>{drag={x:e.clientX-view.x,y:e.clientY-view.y,sx:e.clientX,sy:e.clientY,target:e.target.dataset?.record};cv.setPointerCapture(e.pointerId);cv.classList.add('dragging')};
+cv.onpointermove=e=>{if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;applyView();return}const r=e.target.dataset?.record;if(r&&r!==active)activate(r,{scroll:true})};
+cv.onpointerup=e=>{if(drag&&drag.target&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5){follow(false);activate(drag.target,{zoom:true,scroll:true})}drag=null;cv.classList.remove('dragging')};
+cv.onpointercancel=()=>{drag=null;cv.classList.remove('dragging')};
+cv.ondblclick=showWhole;
+addEventListener('resize',()=>{if(state)renderSpine();zoomedIn?activate(active,{zoom:true}):showWhole()});
+
+load('dashboard/state.js');setInterval(()=>load('dashboard/state.js'),4000);setInterval(renderTimes,20000);
+}
+</script>
+</body>
+</html>

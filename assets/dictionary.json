@@ -1,0 +1,103 @@
+{
+  "format": "register-dictionary/1",
+  "parish": {
+    "id": "lhota",
+    "name": "Lhota"
+  },
+  "forms": [
+    {
+      "kind": "surname",
+      "written": "Nowakowa",
+      "orig": "Nowak",
+      "norm": "Novák"
+    },
+    {
+      "kind": "place",
+      "written": "Kanitz",
+      "norm": "Kanice"
+    }
+  ],
+  "distinct": [
+    {
+      "kind": "surname",
+      "a": "Korber",
+      "b": "Körber"
+    }
+  ],
+  "places": [
+    {
+      "name": "Lhota",
+      "relationship": "parish"
+    },
+    {
+      "name": "Kanice",
+      "spellings": [
+        "Kanitz"
+      ],
+      "relationship": "nearby",
+      "part_of": "okres Brno-venkov"
+    }
+  ],
+  "people": [
+    {
+      "id": 1,
+      "given_name": "Josef",
+      "surname": "Dvořák",
+      "spellings": [
+        {
+          "given_name": "Joseph",
+          "surname": "Dworzak"
+        }
+      ],
+      "occupation": [
+        {
+          "name": "mlynář",
+          "from": "1785",
+          "to": "1790"
+        }
+      ],
+      "partners": [
+        {
+          "given_name": "Barbora"
+        }
+      ],
+      "place": "Kanice",
+      "evidence": [
+        {
+          "book": "lhota-1234",
+          "record": "0012-1",
+          "field": "godparents[1]"
+        }
+      ]
+    }
+  ],
+  "abbreviations": [
+    {
+      "abbreviation": "Eheg.",
+      "meaning": "Ehegattin"
+    }
+  ],
+  "notes": [
+    "mrtvě narozené",
+    "pokřtěno v nouzi",
+    "brzy zemřelo"
+  ],
+  "scribes": [
+    {
+      "book": "lhota-1234",
+      "from": "0001",
+      "to": "0040",
+      "language": "němčina",
+      "script": "kurent",
+      "description": "velké B a L skoro stejné"
+    }
+  ],
+  "rules": [
+    {
+      "id": 1,
+      "book": "lhota-1234",
+      "rule": "Ditto ve sloupci Stand znamená obec, ne povolání",
+      "example": "0012-1"
+    }
+  ]
+}

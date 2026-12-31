@@ -32,7 +32,7 @@ Obsah: [Termíny](#termíny) · [Povolání a postavení](#povolání-a-postaven
 
 ## Povolání a postavení
 
-- České, latinské i německé názvy jsou v [povolani.csv](povolani.csv). Čtenář opisuje obojí, oddělí se při převodu.
+- České, latinské i německé názvy jsou v [occupations.csv](occupations.csv). Čtenář opisuje obojí, oddělí se při převodu.
 - `-meister` = mistr, `-gesell` = tovaryš. Mistr se převádí jen na řemeslo (`kovář`), tovaryš celý (`kovářský tovaryš`).
 - `-in` u ženy obvykle znamená manželku (`Müllerin` = manželka mlynáře).
 - Voják jakékoli hodnosti je `voják`. Vlastní povolání má jen vojenský lékař, písař nebo pekař. `Capitaneus` je bez zmínky o vojsku spíš hejtman panství.
@@ -54,13 +54,13 @@ Obsah: [Termíny](#termíny) · [Povolání a postavení](#povolání-a-postaven
 
 - Koncovka `-us` bývá psaná kličkou podobnou y nebo f: `Josephy`, `Martiny` čti a piš `Josephus`, `Martinus`. V genitivu je `-i`, `-ii`.
 - Jména nech v pádu, ve kterém stojí (`Pauli`). Zkratku rozepiš v pádu, který žádá věta: `filia Joan:` → `Joannis`.
-- Chybí-li `filius`, `filia`: jméno a za ním mužské jméno v genitivu (`Anna Josephi Okřesek`) je dítě toho muže, `vztah: otec`, `vztah_zapis` vynech. Ženské jméno v genitivu = `matka`. Je-li takto zapsaná **žena nad 15 let**, může to být i manželka: vztah `?`.
-- `uxor X` = X je `manzel`. `uxor defuncti X`, `post defunctum X`, `relicta X` = vdova, X je `manzel` se `zemrel: true`. `filius post defunctum X` = X je zemřelý otec.
+- Chybí-li `filius`, `filia`: jméno a za ním mužské jméno v genitivu (`Anna Josephi Okřesek`) je dítě toho muže, `relationship: father`, `relationship_text` vynech. Ženské jméno v genitivu = `mother`. Je-li takto zapsaná **žena nad 15 let**, může to být i manželka: vztah `?`.
+- `uxor X` = X je `husband`. `uxor defuncti X`, `post defunctum X`, `relicta X` = vdova, X je `husband` se `died: true`. `filius post defunctum X` = X je zemřelý otec.
 - Povolání v genitivu patří muži v genitivu, v 1. pádu hlavní osobě. `vidua civis`: měšťan byl manžel.
 - `virgo`, `puella`, `herula`, `adolescens`, `juvenis`, `caelebs` = svobodný či svobodná. `hon.` samo o stavu neříká nic.
-- `ex`, `oriundus`, `natione` = původ, patří do `obec` osoby. `mortuus in B` = `obec` záznamu je B.
+- `ex`, `oriundus`, `natione` = původ, patří do `place` osoby. `mortuus in B` = `place` záznamu je B.
 - `infans mas`, `faemina` určuje pohlaví; z tvaru `baptizatus` ho neodvozuj.
-- `R. D.`, `Pater` u zemřelého nebo svědka: titul vynech, úřad (`capellanus`, `parochus`) patří do `povolani`.
+- `R. D.`, `Pater` u zemřelého nebo svědka: titul vynech, úřad (`capellanus`, `parochus`) patří do `occupation`.
 
 ## Písmo
 
