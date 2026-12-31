@@ -218,7 +218,7 @@ python scripts/correct.py readings 0012-3 "godparents[2].surname" Nowak --reason
 - Neshodnete-li se a obraz to nerozhodne, dej otazník a obě možnosti do `other_readings` (`--other`).
 - Zkontroluj i počet záznamů na straně a rámečky.
 
-## Návrat k nejistým místům
+## Dořešení otazníků
 
 Kniha je celá přečtená, takže slovník i ostatní zápisy už něco vědí.
 

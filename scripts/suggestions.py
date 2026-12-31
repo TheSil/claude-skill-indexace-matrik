@@ -25,7 +25,8 @@ RULES = [(re.compile(a), b) for a, b in (
     (r"([dtnbpvmf])ie", r"\1ě"), (r"([řčžšj])ie", r"\1e"),
     (r"(?<=.)(?:[ij]?ck|[ij]?čk)[iyj]{1,2}$", "cký"), (r"(?<=.)sk[iyj]{1,2}$", "ský"),
     (r"(?<=[ntslpvhrd])(?:[iyj]|[eo]?y|ey)$", "ý"), (r"(?<=[aeou])y(?=[aeou])", "j"),
-    (r"^y(?=[aeou])", "j"), (r"^g(?=[ei])", "j"), (r"[iy]k$", "ík"), (r"[iy]cek$", "íček"),
+    (r"^y(?=[aeou])", "j"), (r"^g(?=[ei])", "j"),
+    (r"(?<=[aeiouyě])g(?=[kdtsčc])", "j"), (r"[iy]k$", "ík"), (r"[iy]cek$", "íček"),
     (r"ak$", "ák"), (r"a[rř]ž?$", "ář"), (r"(?<=.)a([nčlsřv])ek$", r"á\1ek"),
     (r"(?<=.)i([nčřl])ek$", r"í\1ek"), (r"au(?=[cčdhkmnprsštvžř])", "ou"))]
 

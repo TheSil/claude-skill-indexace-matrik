@@ -34,21 +34,23 @@ import webbrowser
 from pathlib import Path
 
 sys.dont_write_bytecode = True  # leave no __pycache__ in the skill folder
-from register import (DATE_FIELDS, ENTRY_STATES, MARITAL_STATUS, STATUS, key, fail, load_json,
-                      uncertain_fields, people_paths, other_readings_text, utf8)
+from register import (DATE_FIELDS, ENTRY_STATES, FIELD_LABELS, MARITAL_STATUS, RELATIONSHIPS,
+                      STATUS, key, fail, load_json, uncertain_fields, people_paths,
+                      other_readings_text, utf8)
 
 SKILL = Path(__file__).resolve().parent.parent
-PHASES = {"preparation": "Příprava", "reading": "Čtení", "check": "Kontrola",
-          "conversion": "Převod",
-          "assembly": "Sestavení", "revisit": "Návrat k nejistým", "sample": "Vzorek",
-          "outputs": "Výstupy", "done": "Hotovo"}
+PHASES = {"preparation": "Příprava", "reading": "Čtení", "check": "Kontrola čtení",
+          "conversion": "Normalizace jmen", "assembly": "Spojení přepisů",
+          "revisit": "Dořešení otazníků", "sample": "Namátková kontrola",
+          "outputs": "Excel a zpráva", "done": "Hotovo"}
 UNIT = "záznamů"
 INTRO = {"reading": "Přepiš přidělené skeny do JSON.",
          "second": "Ověř hotová čtení. Četl je někdo jiný, proto čti znovu z obrazu, záznam po "
          "záznamu, a teprve pak porovnej. Postup je v oddílu „Ověření cizího čtení“.",
          "uncertain": "Vrať se k nejistým místům v hotových čteních. Postup je v oddílu "
-         "„Návrat k nejistým místům“."}
-TASKS = {"reading": "první čtení", "second": "druhé čtení", "uncertain": "nejistá místa"}
+         "„Dořešení otazníků“."}
+TASKS = {"reading": "první čtení", "second": "druhé čtení", "uncertain": "otazníky"}
+TASK_PHASE = {"reading": "reading", "second": "check", "uncertain": "revisit"}
 BROWSER_TYPES = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".bmp"}
 PROGRESS, DASHBOARD_DATA = Path("progress.json"), Path("dashboard")
 # how many records, or uncertain fields, one reader can handle
@@ -56,6 +58,10 @@ CHUNK_SIZE = {"second": 100, "uncertain": 50}
 CONVERSION_CACHE = [0, {}]  # modification time of conversions.csv and today's forms from it
 # a longer gap between finished scans is a break and does not count towards the pace
 BREAK = 30 * 60
+# calls of prepare_scan.py closer than this belong to one step of a reader (seconds)
+STEP_GAP = 10
+STALE = 20 * 60  # a reader without a trace for this long is no longer shown as reading
+FILE_CACHE = {}  # {file: (time and size, content)} of the files below, for a running watch
 
 
 def now():
@@ -64,6 +70,10 @@ def now():
 
 def iso_time(seconds):
     return datetime.datetime.fromtimestamp(seconds).isoformat(timespec="seconds")
+
+
+def seconds(iso):
+    return datetime.datetime.fromisoformat(iso).timestamp()
 
 
 def write_file(path, text):
@@ -85,6 +95,11 @@ def load_progress():
         fail("no progress.json here; run the script in the book's folder, the first time with "
              "'create'")
     data, error = load_json(PROGRESS)
+    for _ in range(20):  # Windows: another process is replacing the file right now
+        if not error or not PROGRESS.is_file():
+            break
+        time.sleep(0.05)
+        data, error = load_json(PROGRESS)
     if error:
         fail(f"{PROGRESS}: {error}")
     return data
@@ -131,34 +146,42 @@ def today_form(forms, kind, text):
     return new_text.rstrip("? ") + "?" * ("?" in text or new_text.endswith("?"))
 
 
+def differing(written, today):
+    """Today's form if it differs from the written one; the page then shows it as the main text."""
+    return "" if today == (written or "") else today
+
+
+def with_today(label, written, today):
+    """A detail of a person: a text, or its parts when today's form differs."""
+    if differing(written, today):
+        return {"label": label, "written": written, "today": today}
+    return f"{label} {written}".strip()
+
+
 def for_dashboard(rec, forms=None):
     """A record of a reading as generic lines; the page knows nothing about register fields."""
     forms = forms or {}
 
-    def today(o):
-        name = [today_form(forms, kind, o.get(field)) for field, kind in
-                (("given_name", "given_name"), ("surname", "surname")) if o.get(field)]
-        maiden = today_form(forms, "surname", o.get("maiden_surname"))
-        return " · ".join(filter(None, (
-            " ".join(name) if all(name) else "", maiden and f"rozená {maiden}",
-            today_form(forms, "occupation", o.get("occupation")),
-            today_form(forms, "place", o.get("place")))))
+    def today(o, written):
+        name = [today_form(forms, field, o.get(field)) for field in ("given_name", "surname")
+                if o.get(field)]
+        return differing(written, " ".join(name)) if all(name) else ""
 
     def marital_status_label(o):
         status = o.get("marital_status", "")
         return status and MARITAL_STATUS.get(status.rstrip("?"), "") + "?" * ("?" in status) or None
 
     def details(o):
-        for label, value in (
-                ("alias", o.get("alias")), ("rozená", o.get("maiden_surname")),
+        for label, value, *kind in (
+                ("alias", o.get("alias")), ("rozená", o.get("maiden_surname"), "surname"),
                 ("", o.get("age", {}).get("written")),
                 ("", marital_status_label(o)),
-                ("", o.get("occupation")),
-                ("", o.get("place")), ("č.", o.get("house_number")),
+                ("", o.get("occupation"), "occupation"),
+                ("", o.get("place"), "place"), ("č.", o.get("house_number")),
                 ("†", "" if o.get("died") else None),
                 ("nemanželské", "" if o.get("legitimate") is False else None)):
             if value is not None:
-                yield f"{label} {value}".strip()
+                yield with_today(label, value, today_form(forms, kind[0], value) if kind else "")
 
     people = []
     for path, label, o, _ in people_paths(rec):
@@ -166,8 +189,8 @@ def for_dashboard(rec, forms=None):
         if "wife_of_previous" in o:
             label += " (manželka předchozího)"
         if name or list(details(o)):
-            people.append({"role": label, "name": name, "details": list(details(o)),
-                           "level": path.count("relatives"), "today": today(o)})
+            people.append({"path": path, "role": label, "name": name, "details": list(details(o)),
+                           "level": path.count("relatives"), "today": today(o, name)})
     extra = [[label, str(rec[field])] for field, label in (
         ("birth_date", "narození"), ("baptism_date", "křest"), ("death_date", "úmrtí"),
         ("burial_date", "pohřeb"), ("cause_of_death", "příčina"))
@@ -180,7 +203,8 @@ def for_dashboard(rec, forms=None):
                                 if "house_number" in rec
                                 else "")))
     return {"id": str(rec["id"]), "heading": rec_type, "place": location,
-            "placeToday": today_form(forms, "place", rec.get("place")),
+            "placeToday": differing(rec.get("place"),
+                                    today_form(forms, "place", rec.get("place"))),
             "date": next((rec[p] for p in DATE_FIELDS[rec["type"]][0] if p in rec), ""),
             "people": people, "extra": extra,
             "other": other_readings_text(rec),
@@ -188,6 +212,63 @@ def for_dashboard(rec, forms=None):
             "uncertain": len(uncertain_fields(rec)),
             "crop": [{k: v[k] for k in ("x0", "y0", "x1", "y1")}
                      for v in rec.get("crop", []) if "scan" not in v]}
+
+
+def cached(file, parse):
+    """Content of a file, parsed again only when it changes; None if it is not there."""
+    try:
+        s = file.stat()
+        if FILE_CACHE.get(file, (None,))[0] != (s.st_mtime_ns, s.st_size):
+            with open(file, encoding="utf-8-sig", newline="") as f:
+                FILE_CACHE[file] = (s.st_mtime_ns, s.st_size), parse(f)
+        return FILE_CACHE[file][1]
+    except (OSError, ValueError, csv.Error):
+        return None
+
+
+def load_corrections(p):
+    """{scan: its rows of corrections.csv}, in the order they were made."""
+    def parse(f):
+        grouped = {}
+        for r in csv.DictReader(f, delimiter=";"):
+            grouped.setdefault((r.get("record") or "").rpartition("-")[0], []).append(r)
+        return grouped
+    return cached(Path(p["readings"]).parent / "corrections.csv", parse) or {}
+
+
+def corrected_field(path):
+    """(label of the field, its codes in words); names have no label, they are the usual case."""
+    field = "age" if ".age" in path else re.sub(r"\[\d+\]$", "", path.rpartition(".")[2])
+    label = {"cause_of_death": "příčina", "folio": "folio", "alias": "alias",
+             "relationship": "příbuzenství", "died": "zemřelý", "legitimate": "manželské",
+             "notes": "poznámka", "sex": "pohlaví",
+             "birth_date": "narození", "baptism_date": "křest", "death_date": "úmrtí",
+             "burial_date": "pohřeb"}.get(field) or FIELD_LABELS.get(field) or (
+                 "datum" if field.endswith("date") else "")
+    names = MARITAL_STATUS | {k: v[0] for k, v in RELATIONSHIPS.items()} if field in (
+        "marital_status", "relationship") else {"m": "muž", "f": "žena"} if field == "sex" else {}
+    return label, names
+
+
+def corrections_for_dashboard(rows):
+    """What a check changed; n is the order in the scan, the page plays only the new ones."""
+    result = []
+    for n, r in enumerate(rows):
+        if None in (r.get("field"), r.get("now")) or r["was"] == r["now"]:
+            continue
+        label, names = corrected_field(r["field"])
+
+        def text(value):
+            word = value.rstrip("?")
+            value = names.get(word, word) + value[len(word):]
+            return {"True": "ano", "False": "ne"}.get(value, "údaj" if value[:1] in "[{" and value
+                                                      else value)
+
+        result.append({"n": n, "record": r["record"].rpartition("-")[2],
+                       "person": re.sub(r"\.?\bage$", "", r["field"].rpartition(".")[0]),
+                       "label": label, "old": text(r["was"]), "new": text(r["now"]),
+                       "why": r.get("reason") or ""})
+    return result
 
 
 def analyze(data):
@@ -223,14 +304,15 @@ def image_url(p, s):
         return source.as_uri()
 
 
-def process_reading(p, s, cache, conversions=(0, {})):
-    """Load a reading only if it or the conversions changed; return whether there was news."""
+def process_reading(p, s, cache, conversions=(0, {}), corrections=()):
+    """Load a reading only if something about it changed; return whether there was news."""
     file = Path(p["readings"]) / f"{s['id']}.json"
     if not file.is_file():
         return cache.pop(s["id"], None) is not None
     changed_at = file.stat().st_mtime
     last_seen = cache.get(s["id"], {})
-    if last_seen.get("mtime") == changed_at and last_seen.get("conversions") == conversions[0]:
+    if (last_seen.get("mtime") == changed_at and last_seen.get("conversions") == conversions[0]
+            and last_seen.get("corrections") == len(corrections)):
         return False
     data, error = load_json(file)
     try:
@@ -239,19 +321,62 @@ def process_reading(p, s, cache, conversions=(0, {})):
         content = {"id": s["id"], "pages": [[x["page"], x.get("folio", ""), x["count"]]
                                             for x in data["pages"]],
                    "reason": data.get("reason", ""), "remarks": data.get("remarks", []),
-                   "records": records}
+                   "records": records, "changes": corrections_for_dashboard(corrections),
+                   "corrections": len(corrections)}
     except (KeyError, TypeError, AttributeError, IndexError):
         return False  # the reader is writing, or the file is malformed; the check reports that
     if p.get("dashboard", True):
         write_file(DASHBOARD_DATA / f"{s['id']}.js",
                    f"SCAN({json.dumps(content, ensure_ascii=False)})\n".replace("</", "<\\/"))
     cache[s["id"]] = {
-        "mtime": changed_at, "conversions": conversions[0], **state,
+        "mtime": changed_at, "conversions": conversions[0], "corrections": len(corrections),
+        **state,
         "uncertain": sum(rec["uncertain"] for rec in records),
         "folio": "–".join(dict.fromkeys(x[1] for x in content["pages"] if x[1])),
         # a later correction must not move the completion time, the pace is counted from it
         "completed_at": last_seen.get("completed_at") or (changed_at if state["done"] else None)}
     return True
+
+
+def load_activity(who):
+    """What a reader has cut out so far; prepare_scan.py notes it, nobody reports it."""
+    def parse(f):
+        calls = []
+        for line in f:
+            try:
+                calls.append(json.loads(line))
+            except ValueError:
+                pass  # just being written
+        return calls
+    return cached(DASHBOARD_DATA / "activity" / f"{reader_folder(who)}.jsonl", parse) or []
+
+
+def chunk_activity(u, ids):
+    """(steps, scans read again) of a chunk. The last step is what the reader has open now.
+
+    In one step a reader checks one scan and reads the next one for the first time. The page shows
+    them in this order: [{"scan", "kind", "areas", "at"}].
+    """
+    since = seconds(u["assigned_at"])
+    until = seconds(u["finished"]) if u["finished"] else None
+    calls = [c for c in load_activity(u["who"])
+             if not c.get("cleaned") and c["ended"] >= since
+             and (until is None or c["started"] <= until)]
+    again = {ids.get((s["file"], s["page"])) for c in calls for s in c["scans"]
+             if s["kind"] == "second"}
+    first = len(calls) - 1
+    while first > 0 and calls[first]["started"] - calls[first - 1]["ended"] <= STEP_GAP:
+        first -= 1
+    step = {}
+    if calls and time.time() - calls[-1]["ended"] < STALE:
+        for c in calls[first:]:
+            for s in c["scans"]:
+                id_ = ids.get((s["file"], s["page"]))
+                if id_:
+                    item = step.setdefault((id_, s["kind"]), {
+                        "scan": id_, "kind": s["kind"], "at": c["started"], "areas": []})
+                    item["areas"] += [x for x in s["areas"] if x not in item["areas"]]
+    return list(step.values()), again
 
 
 def estimate(cache, total, started):
@@ -267,51 +392,133 @@ def estimate(cache, total, started):
     return round(active_time / len(intervals) * remaining) if active_time > 60 else None
 
 
-def chunk_end(p, u):
-    """When the reader finished: the coordinator logged it, or the reader cleaned up the crops."""
+def modified(path):
+    """When the file changed; 0 if a reader has deleted or is replacing it right now."""
+    try:
+        return path.stat().st_mtime
+    except OSError:
+        return 0
+
+
+def chunk_state(p, u):
+    """(when the reader started, when it finished, silent) of a chunk.
+
+    The coordinator logs the end, or the reader cleans up the crops. What the reader leaves in the
+    folder, or whether the folder stays, does not matter. A silent reader has left no trace for
+    a long time: it either ended without cleaning up, or it is no longer running.
+    """
     folder = Path("crops") / reader_folder(u["who"])
-    if u["finished"] or not folder.is_dir() or next(folder.rglob("*.jpg"), None):
-        return u["finished"]
-    if u["task"] == "reading" and not all((Path(p["readings"]) / f"{i}.json").is_file()
-                                          for i in u["scans"]):
-        return None
-    cleaned = iso_time(folder.stat().st_mtime)
-    return cleaned if cleaned >= u["assigned_at"] else None
+    since = seconds(u["assigned_at"])
+    calls = [c for c in load_activity(u["who"]) if c["ended"] >= since]
+    readings = [Path(p["readings"]) / f"{i}.json" for i in u["scans"]
+                ] if u["task"] == "reading" else []
+    # in a batch a chunk waits for a free reader; a started one has a crops folder or a reading
+    started = iso_time(calls[0]["started"]) if calls else u["assigned_at"] if (
+        u["finished"] or folder.is_dir() or any(f.is_file() for f in readings)) else None
+    if u["finished"]:
+        return started, u["finished"], False
+    # os.walk does not mind that the reader is deleting the folder
+    kept = [(modified(Path(where, name)), Path(name).suffix)
+            for where, _, names in os.walk(folder) for name in names]
+    if all(f.is_file() for f in readings):
+        if calls and (calls[-1].get("cleaned") or not folder.is_dir()):
+            return started, iso_time(calls[-1]["ended"]), False
+        # crops deleted by other means; an empty folder may also wait for the first crops
+        left = modified(folder)
+        if not any(suffix == ".jpg" for _, suffix in kept) and since <= left < time.time() - 60:
+            return started, iso_time(left), False
+    traces = [c["ended"] for c in calls] + [t for t, _ in kept] + [
+        modified(f) for f in readings]
+    traces = [t for t in traces if t >= since]
+    return started, None, bool(traces) and time.time() - max(traces) > STALE
 
 
-def phase_progress(p, chunk_ends):
-    """How much of a phase after reading is done and remains; None if it cannot be counted."""
-    phase_log = p.get("phase_log")
-    if p["phase"] in ("preparation", "reading", "done") or not phase_log:
-        return None
-    if p["phase"] == "conversion" and Path("conversions.csv").is_file():
-        with open("conversions.csv", encoding="utf-8-sig", newline="") as f:
-            rows = list(csv.DictReader(f, delimiter=";"))
-        if rows and "suggested" in rows[0]:
-            return {"done": sum(not (r["suggested"] or "").strip() for r in rows),
-                    "total": len(rows), "unit": "projitých podob jmen a míst"}
-    start = phase_log[-1][1]
-    chunks = [(u["assigned_at"], k) for u, k in zip(p["chunks"], chunk_ends) if not k or k >= start]
-    if not chunks:
-        return None
-    done_items = sorted(k for _, k in chunks if k)
-    result = {"done": len(done_items), "total": len(chunks), "unit": "hotových úseků čtenářů"}
-    if done_items and len(done_items) < len(chunks):
-        # chunks are of similar size and readers take them from the queue one by one
-        seconds = [datetime.datetime.fromisoformat(t).timestamp() for t in done_items]
-        started = datetime.datetime.fromisoformat(min(t for t, _ in chunks)).timestamp()
-        free_since, durations = [started] * min(p.get("readers") or 1, len(chunks)), []
-        for t in seconds:
-            free_since.sort()
-            durations.append(max(0, t - free_since.pop(0)))
-            free_since.append(t)
-        remaining, chunk = len(chunks) - len(done_items), statistics.mean(durations)
-        free_since = sorted(free_since)[:remaining]  # when the chunks running now started
-        work = remaining * chunk - sum(min(chunk, seconds[-1] - v) for v in free_since)
-        # running chunks take longer than expected
-        last = max(chunk - (seconds[-1] - free_since[-1]), chunk / 4)
-        result |= {"remaining": round(max(work / len(free_since), last)), "when": done_items[-1]}
-    return result
+def chunks_left(p, chunks):
+    """Estimate for chunks [(started, finished)]: seconds left since the last finished one."""
+    done = [(seconds(a), seconds(b)) for a, b in chunks if b]
+    if not done or len(done) == len(chunks):
+        return {}
+    at = max(b for _, b in done)
+    usual = statistics.mean(b - a for a, b in done)
+    running = [at - seconds(a) for a, b in chunks if a and not b]
+    # the first ones to finish are the short ones, so the time of the running ones counts as well
+    usual = min(2 * usual, usual + sum(running) / len(done))
+    if usual < 30:
+        return {}
+    # readers take the waiting chunks one by one, each as soon as it is free
+    free = sorted(max(usual - t, usual / 4) for t in running)
+    free += [0] * ((p.get("readers") or 1) - len(free))
+    for _ in range(len(chunks) - len(done) - len(running)):
+        free.sort()
+        free[0] += usual
+    return {"remaining": round(max(free)), "when": iso_time(at)}
+
+
+def last_round(p, states, task):
+    """(number, chunks) of the last round; scans returned to again start another one."""
+    number, chunks, finished_scans = 0, [], set()
+    for u, (started, finished, silent) in zip(p["chunks"], states):
+        if u["task"] != task or silent:
+            continue
+        if not chunks or task == "uncertain" and finished_scans & set(u["scans"]):
+            number, chunks, finished_scans = number + 1, [], set()
+        chunks.append((started, finished))
+        if finished:
+            finished_scans |= set(u["scans"])
+    return number, chunks
+
+
+def work_steps(p, states, summary):
+    """(times when each phase ran, what is running now with its own counter).
+
+    The coordinator announces its own steps. What the readers do is known from their chunks, so
+    two steps running at once both show, whatever was announced.
+    """
+    log, spans = p.get("phase_log") or [], {phase: [] for phase in PHASES if phase != "done"}
+    for i, (phase, since) in enumerate(log):
+        if phase != "done":
+            spans[phase].append([since, log[i + 1][1] if i + 1 < len(log) else p.get("ended")])
+    for u, (started, finished, silent) in zip(p["chunks"], states):
+        if started and not silent:
+            spans[TASK_PHASE[u["task"]]].append([started, finished or p.get("ended")])
+    for phase, times in spans.items():
+        merged = []
+        for since, until in sorted(times, key=lambda x: x[0]):
+            if merged and (merged[-1][1] is None or since <= merged[-1][1]):
+                merged[-1][1] = until and merged[-1][1] and max(until, merged[-1][1])
+            else:
+                merged.append([since, until])
+        spans[phase] = merged
+    running = []
+    for phase, times in spans.items():
+        if not times or times[-1][1]:
+            continue
+        task = next((t for t, own in TASK_PHASE.items() if own == phase), None)
+        step = {"phase": phase, "readers": sum(
+            u["task"] == task and bool(started) and not finished and not silent
+            for u, (started, finished, silent) in zip(p["chunks"], states))}
+        if phase == "reading":
+            step |= {"done": summary["read"], "total": summary["total"], "unit": "skenů",
+                     "remaining": summary["remaining"]}
+        elif phase == "conversion":
+            step |= conversion_progress()
+        elif task:
+            number, chunks = last_round(p, states, task)
+            if chunks:
+                step |= {"done": sum(bool(b) for _, b in chunks), "total": len(chunks),
+                         "unit": "úseků", **chunks_left(p, chunks)}
+            if number > 1:
+                step["round"] = number
+        running.append(step)
+    return spans, running
+
+
+def conversion_progress():
+    rows = cached(Path("conversions.csv"), lambda f: list(csv.DictReader(f, delimiter=";")))
+    if not rows or "suggested" not in rows[0]:
+        return {}
+    return {"done": sum(not (r["suggested"] or "").strip() for r in rows), "total": len(rows),
+            "unit": "podob jmen a míst"}
 
 
 def last_change(p, cache):
@@ -351,17 +558,28 @@ def refresh(p):
         for m in cache.values():
             m["mtime"] = None
     conversions = today_forms()
-    changed = [process_reading(p, s, cache, conversions) for s in p["scans"]]
+    corrections = load_corrections(p)
+    changed = [process_reading(p, s, cache, conversions, corrections.get(s["id"], ()))
+               for s in p["scans"]]
     if any(changed) or not cache_file.is_file():
         write_file(cache_file, json.dumps({**cache, "version": version}))
 
-    assigned, verified, chunk_ends = {}, set(), [chunk_end(p, u) for u in p["chunks"]]
-    for u, finished in zip(p["chunks"], chunk_ends):
+    assigned, verified, chunk_states = {}, set(), [chunk_state(p, u) for u in p["chunks"]]
+    chunk_ends = [finished for _, finished, _ in chunk_states]
+    for u, (_, finished, silent) in zip(p["chunks"], chunk_states):
         for id_ in u["scans"]:
-            if u["task"] == "reading" or not finished:
+            if u["task"] == "reading" or not (finished or silent):
                 assigned[id_] = u["who"]
             if u["task"] == "second" and finished:
                 verified.add(id_)
+    ids = {(s["file"], s.get("pdf_page")): s["id"] for s in p["scans"]}
+    activity, checked = [], set()
+    for u, finished in zip(p["chunks"], chunk_ends):
+        step, again = chunk_activity({**u, "finished": finished}, ids)
+        activity.append(step)
+        checked |= again
+    open_now = {x["scan"] for step, finished in zip(activity, chunk_ends) if not finished
+                for x in step}
     scans = []
     for s in p["scans"]:
         m = cache.get(s["id"])
@@ -372,31 +590,33 @@ def refresh(p):
                       or Path(s["file"]).suffix.lower()
                       in BROWSER_TYPES else "",
                       **({k: m[k] for k in ("share", "text", "uncertain", "folio")} if m else {}),
+                      "checked": bool(m) and s["id"] in checked - open_now,
+                      "changes": m["corrections"] if m else 0,
                       "v": m["mtime"] if m else 0})
     states = {s["id"]: s for s in scans}
     agents, again = [], []
-    for u, finished in zip(p["chunks"], chunk_ends):
+    for u, (started, finished, silent), step in zip(p["chunks"], chunk_states, activity):
         done = [i for i in u["scans"] if states[i]["status"] in ("read", "verified")]
         in_progress = next((i for i in u["scans"] if states[i]["status"] == "reading"), None)
         extra = next((i for i in u["scans"] if i not in done), None)
-        # in a batch a chunk waits for a free reader; a started one has a crops folder or a reading
-        has_started = (Path("crops") / reader_folder(u["who"])).is_dir() or (
-            u["task"] == "reading" and bool(done))
+        at_work = bool(started) and not finished and not silent
         messages = [m for m in p["messages"]
                     if m["who"] == u["who"] and m["when"] >= u["assigned_at"]]
         agents.append({
             "who": u["who"], "task": TASKS[u["task"]], "from": u["scans"][0], "to": u["scans"][-1],
             "total": len(u["scans"]), "assigned_at": u["assigned_at"], "finished": finished,
             "done": len(done) if u["task"] == "reading" else None,
-            "has_started": has_started,
-            "scan": in_progress or extra if has_started and not finished and u["task"] == "reading"
-                    else None,
-            "message": messages[-1]["text"] if messages else ""})
+            "has_started": bool(started),
+            "scan": in_progress or extra if at_work and u["task"] == "reading" else None,
+            "message": messages[-1]["text"] if messages else "",
+            **({"silent": True} if silent else {}),
+            **({"scans": u["scans"]} if step else {}),
+            **({"activity": step} if step and not finished else {})})
         if agents[-1]["scan"]:
             states[agents[-1]["scan"]]["status"] = "reading"
-        if has_started and not finished and u["task"] != "reading":
-            again += u["scans"]
-    for i in again:  # second reading and the return to uncertain places show on the whole chunk
+        if at_work and u["task"] != "reading":
+            again += [x["scan"] for x in step] or u["scans"]
+    for i in again:  # without the activity it is not known where in the chunk the reader is
         states[i]["status"] = "reading"
     # finished scans log themselves by the time their reading was saved
     read_by = {i: u["who"] for u in p["chunks"] if u["task"] == "reading" for i in u["scans"]}
@@ -408,10 +628,12 @@ def refresh(p):
                   "text": f"{TASKS[u['task']]} {u['scans'][0]}–{u['scans'][-1]} hotové"}
                  for u, k in zip(p["chunks"], chunk_ends) if k and u["task"] != "reading"]
     summary = summarize(p, cache, len(verified))
+    spans, running = work_steps(p, chunk_states, summary)
     state = {"book": p["book"], "unit": UNIT, "phase": p["phase"], "phaseNames": PHASES,
              "started": p["started"], "ended": p.get("ended"), "summary": summary,
-             "phaseLog": p.get("phase_log", []), "progress": phase_progress(p, chunk_ends),
+             "phaseTimes": spans, "running": running,
              "changed": last_change(p, cache), "conversions": conversions[0],
+             "todayForms": len(conversions[1]),
              "scans": scans, "agents": agents,
              "messages": sorted(messages, key=lambda m: m["when"])[-60:]}
     text = json.dumps(state, ensure_ascii=False).replace("</", "<\\/")
@@ -612,7 +834,7 @@ def close(p):
         if missing:
             print(f"UNREAD {u['who']}: {','.join(missing)}; assign them again")
             u["scans"] = [i for i in u["scans"] if i not in missing]
-        u["finished"] = chunk_end(p, u) or now()
+        u["finished"] = chunk_state(p, u)[1] or now()
     p["chunks"] = [u for u in p["chunks"] if u["scans"]]
 
 
@@ -624,13 +846,13 @@ def assign(p, a):
         fail("--message goes with --after")
     for u in p["chunks"]:
         overlap = [i for i in scans if i in u["scans"]]
-        if overlap and u["task"] == a.task and not u["finished"]:
+        if overlap and u["task"] == a.task and not chunk_state(p, u)[1]:
             fail(f"{overlap[0]} is being read by {u['who']}; end their chunk first: "
                  f"message \"{u['who']}\" \"…\" --done")
         if overlap and a.task == "second" and u["task"] == "reading" and u["who"] == a.who:
             fail(f"{a.who} read {overlap[0]} the first time; the second reading belongs to someone "
                  "else")
-    reading_now = {u["who"] for u in p["chunks"] if not u["finished"]} - {a.who}
+    reading_now = {u["who"] for u in p["chunks"] if not chunk_state(p, u)[1]} - {a.who}
     if p.get("readers") and len(reading_now) >= p["readers"]:
         fail(f"at most {p['readers']} may read at once and these do: "
              f"{', '.join(sorted(reading_now))}; "
@@ -666,13 +888,20 @@ def watch(a):
         fail("the dashboard is off; turn it on: configure --dashboard on")
     print("Refreshing the dashboard; ends with the phase 'done' or after 3 quiet hours.",
           flush=True)
-    idle_since, last_seen = time.time(), None
+    idle_since, last_seen, failures = time.time(), None, 0
     while True:
         p = load_progress()
         if not p.get("dashboard", True):
             print("The dashboard is off, watching ended.")
             return
-        summary = refresh(p)
+        try:
+            summary, failures = refresh(p), 0
+        except OSError:  # a file changed or disappeared under our hands, the next round sees it
+            failures += 1
+            if failures > 20:
+                raise
+            time.sleep(a.interval)
+            continue
         state = (summary, p)
         if state != last_seen:
             idle_since, last_seen = time.time(), state

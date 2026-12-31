@@ -54,7 +54,7 @@ Společné: `id`, `page`, `folio`, `crop`, `place`, `house_number`, `annotations
 - Jméno, příjmení, povolání a obec jsou `{"orig": "Nowak", "norm": "Novák"}`.
   - `orig: null` = v zápisu není, doplněno (příjmení dítěte po otci, obec z kontextu).
   - `norm: null` = zápisu nerozumíme.
-- `social_status` (domkář, láník, měšťan) se odděluje od `occupation` až při převodu. Čtenář píše obojí do `occupation`.
+- `social_status` (domkář, láník, měšťan) se odděluje od `occupation` až při normalizaci. Čtenář píše obojí do `occupation`.
 - `year` je odvozený: narození před křtem, úmrtí před pohřbem.
 
 ## Review (`register-review/1`)
@@ -78,4 +78,4 @@ Společné: `id`, `page`, `folio`, `crop`, `place`, `house_number`, `annotations
 ## Postup práce (`progress.json`)
 
 - Vede ho `scripts/progress.py`: seznam `scans` (`id`, `file`, `pdf_page`, `image_number`), přidělené `chunks`, `messages`, `phase` a volby uživatele `readers` a `dashboard`. Ručně se upravuje jen seznam `scans`, a to před přidělováním.
-- `dashboard.html` a složka `dashboard/` jsou z něj odvozené a dají se kdykoli smazat a obnovit.
+- `dashboard.html` a složka `dashboard/` jsou odvozené a dají se kdykoli smazat a obnovit. Jen `dashboard/activity/` (co má který čtenář právě zvětšené, píše `prepare_scan.py`) se neobnoví, platí ale jen pro živé sledování.

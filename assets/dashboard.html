@@ -19,7 +19,7 @@
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%;margin:0}
 body{background:var(--bg);color:var(--ink);font:15px/1.45 var(--text);display:grid;
- grid-template-rows:auto auto minmax(0,1fr)}
+ grid-template-rows:auto auto auto minmax(0,1fr)}
 button{font:inherit;color:inherit;background:none;border:1px solid var(--line);border-radius:6px;
  padding:5px 11px;cursor:pointer}
 button:hover{border-color:var(--accent)}button[aria-pressed=true]{background:var(--accent);color:var(--bg);border-color:var(--accent)}
@@ -31,7 +31,15 @@ h1,h2,p{margin:0}
 header{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 34px;padding:16px 22px 12px}
 header>div:first-child{flex:1 1 300px}
 h1{font:600 24px/1.15 var(--ui)}
-#phase{margin-top:5px;font-size:14px}#phase b{color:var(--ink);white-space:nowrap}#change{font-size:13px}
+#waiting:empty{display:none}#n-time{cursor:help}
+/* steps of the work: everything about a step stands in its cell and nowhere else */
+#steps{list-style:none;margin:0;padding:0 22px 14px;display:flex;gap:6px}
+#steps:empty{padding:0}#steps li{flex:1 1 0;padding-top:8px;border-top:4px solid var(--line);font-size:13px;line-height:1.4;color:var(--muted);font-variant-numeric:tabular-nums}
+#steps li.done{border-color:var(--read)}#steps li.on{flex-grow:2.3;border:0;padding-top:0}
+#steps .meter{height:4px;margin-bottom:8px;background:var(--line);overflow:hidden}#steps .meter i{display:block;height:100%;background:var(--reading)}
+#steps .meter.free i{width:30%;animation:slide 2.4s ease-in-out infinite alternate}@keyframes slide{to{transform:translateX(233%)}}
+#steps b{display:block;font:600 14px/1.35 var(--ui)}#steps .done b,#steps .on b{color:var(--ink)}#steps .on b{font-size:17px;line-height:1.1}
+#steps strong{font-weight:600;color:var(--ink)}#steps span{display:block}
 .number{font:600 27px/1 var(--ui);font-variant-numeric:tabular-nums}
 .number small{font-size:15px;font-weight:400;color:var(--muted)}
 .number+span{display:block;margin-top:5px;font-size:13px;color:var(--muted)}
@@ -71,7 +79,7 @@ h2{font:600 16px/1.2 var(--ui)}
 #messages li{padding:6px 0;border-bottom:1px solid var(--line)}
 #messages time{color:var(--muted);margin-right:6px;font-variant-numeric:tabular-nums}
 
-#desk{display:grid;grid-template-rows:auto minmax(0,1fr);overflow:hidden;background:var(--desk);color:#f1eaf5;color-scheme:dark}
+#desk{display:grid;grid-template-rows:auto minmax(0,1fr) auto;overflow:hidden;background:var(--desk);color:#f1eaf5;color-scheme:dark}
 #toolbar{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding:9px 12px}
 #toolbar button{border-color:#4b3f56}#toolbar button[aria-pressed=true]{background:#f1eaf5;color:#1c1422}
 #toolbar strong{font:600 19px/1 var(--ui);font-variant-numeric:tabular-nums}
@@ -92,6 +100,7 @@ h2{font:600 16px/1.2 var(--ui)}
 
 #transcript{border-left:1px solid var(--line);padding-bottom:30px}
 #transcript-head{position:sticky;top:0;z-index:1;background:var(--bg);padding:13px 18px 10px;border-bottom:1px solid var(--line)}
+#transcript-head div{display:flex;justify-content:space-between;align-items:center;gap:10px}#b-today{font-size:13px;padding:3px 9px}#b-today:disabled{background:none;color:var(--muted);border:1px dashed var(--line);cursor:default}
 #transcript-head p{font-size:13px;color:var(--muted);margin-top:3px}
 article{padding:11px 18px 12px;border-bottom:1px solid var(--line);cursor:pointer}
 article:hover,article.on{background:var(--selection)}
@@ -102,30 +111,71 @@ article .status{background:var(--alert-bg);color:var(--alert);padding:0 7px;bord
 dl{display:grid;grid-template-columns:minmax(80px,30%) minmax(0,1fr);gap:3px 10px;margin:7px 0 0}
 dt{font-size:13px;color:var(--muted);padding-top:3px;line-height:1.3}
 dd{margin:0;font:17px/1.35 var(--serif);font-variant-numeric:lining-nums}dd small{font-size:14px;color:var(--muted);display:block}
-article i{font:600 14px/1.35 var(--ui);color:var(--accent)}dd i{display:block}
+article i{font:italic 400 14px/1.4 var(--serif);color:var(--muted)}dd>i{display:block}
+dd small b{font-weight:400;color:var(--ink)}
 .u1{padding-left:11px;border-left:2px solid var(--line)}
 dd.small{font-size:15px}
 .other{margin-top:6px;font-size:13px;color:var(--alert)}
 .remarks{padding:12px 18px;font-size:13px;color:var(--muted)}.remarks li{margin:4px 0}.remarks ul{padding-left:17px;margin:4px 0}
 
+/* what a reader is doing right now */
+#areas{position:absolute;inset:0;pointer-events:none}
+#areas div{position:absolute;overflow:hidden}
+#areas .strip{background:color-mix(in srgb,var(--w) 13%,transparent);mix-blend-mode:multiply;
+ box-shadow:0 0 0 calc(1px*var(--k,1)) color-mix(in srgb,var(--w) 60%,transparent)}
+#areas .beam{left:0;right:0;top:0;height:26%;overflow:visible;mix-blend-mode:normal;animation:sweep 3.6s ease-in-out infinite;
+ background:linear-gradient(0deg,color-mix(in srgb,var(--w) 62%,transparent),transparent)}
+#areas .beam::after{content:"";position:absolute;left:0;right:0;bottom:0;height:calc(3px*var(--k,1));background:#fff;
+ box-shadow:0 0 calc(10px*var(--k,1)) calc(4px*var(--k,1)) var(--w)}
+@keyframes sweep{from{transform:translateY(-100%)}to{transform:translateY(385%)}}
+#areas .gap{background:rgba(18,13,22,.3)}
+#areas .spot{border:calc(3px*var(--k,1)) solid #ffb800;border-radius:calc(4px*var(--k,1));
+ background:rgba(255,196,0,.18);animation:pulse 1.4s ease-in-out infinite}
+#areas .now{border-color:#fff;box-shadow:0 0 0 calc(4px*var(--k,1)) #ffb800}
+@keyframes pulse{50%{background:rgba(255,196,0,.42)}}
+.w-first{--w:#eda100}.w-second{--w:#8a3fd0}
+#doing{display:none;align-items:center;gap:7px;padding:4px 11px;border-radius:99px;font-size:14px;color:#1c1422;background:var(--d)}
+#doing.on{display:inline-flex}#doing::before{content:"";width:8px;height:8px;border-radius:50%;background:currentColor;animation:blink 1.2s infinite}
+#doing.checked::before{content:"✓";width:auto;height:auto;background:none;animation:none;font-weight:700}
+@keyframes blink{50%{opacity:.2}}
+#doing.first,#doing.overview{--d:#f3b62e}#doing.second{--d:#c9a0f2}#doing.words,#doing.compare,#doing.uncertain{--d:#ffd35c}#doing.writes{--d:#8fd6ff}#doing.fixes{--d:#ffad9f}#doing.checked{--d:#7fd8a2}
+#loupe{display:none;flex-wrap:wrap;justify-content:center;gap:10px 12px;padding:10px 12px 12px;background:#1d1624;border-top:1px solid #4b3f56;max-height:40vh;overflow:auto}
+#toolbar #s-caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#loupe.on{display:flex;animation:up .35s ease-out}@keyframes up{from{transform:translateY(14px)}}
+#loupe figure{margin:0;cursor:pointer}#loupe .pic{display:block;background-repeat:no-repeat;border-radius:4px;outline:2px solid #ffb800}
+#loupe figure:hover .pic,#loupe .now .pic{outline:4px solid #fff}
+#loupe figcaption{font-size:12px;color:#cbbfd5;margin-top:4px}
+.agent.led{background:var(--selection);margin:0 -16px 0 -22px;padding:11px 16px 11px 22px}
+.agent .does{color:var(--ink)}
+.ghost{padding:13px 18px;border-bottom:1px solid var(--line)}
+.ghost i{display:block;height:11px;margin:8px 0;border-radius:4px;
+ background:linear-gradient(90deg,var(--line) 30%,var(--selection) 50%,var(--line) 70%) 0 0/300% 100%;animation:shine 1.8s linear infinite}
+@keyframes shine{from{background-position:100% 0}to{background-position:-50% 0}}
+.hid{visibility:hidden}article.new{animation:appear 1.6s}
+#sheet rect.drawn{animation:draw .5s}@keyframes draw{from{stroke-width:14;fill:rgba(255,214,60,.55)}}
+article .fixed{margin-left:auto;font-size:12px;color:var(--muted);white-space:nowrap}
+.fix{display:none;margin:3px 0 4px;padding:4px 8px;border-left:3px solid var(--f);background:color-mix(in srgb,var(--f) 13%,transparent);font:14px/1.35 var(--text)}
+.fix.fresh,article.on .fix,article:hover .fix{display:block}
+.fix.play{animation:hit 1.5s ease-out}@keyframes hit{from{box-shadow:0 0 0 3px var(--f),0 0 22px 4px var(--f)}}
+.fix u{text-decoration:none;font-weight:600;color:var(--f)}.fix s{color:var(--muted)}.fix em{display:block;font-size:12.5px;font-style:normal;color:var(--muted)}
+.fix.change{--f:light-dark(#2468b8,#7db7f5)}.fix.sure{--f:light-dark(#1a8a4a,#5fcf8c)}.fix.doubt{--f:var(--alert)}
+
 @media(max-width:1080px){
  html,body{height:auto}body{display:block}
  main{display:flex;flex-direction:column}main>*{overflow:visible}
  #desk{order:1;height:min(66vh,92vw)}#transcript{order:2;border-left:0}#people{order:3;border-right:0;border-top:1px solid var(--line);padding-right:22px}
+ #steps{flex-wrap:wrap}#steps li{flex:1 1 105px}#steps li.on{flex:1 0 100%;order:-1}
  .number,h1{font-size:23px}
 }
-@media(prefers-reduced-motion:reduce){article.new{animation:none}}
+@media(prefers-reduced-motion:reduce){article.new,.fix.play,#areas *,#doing::before,#steps .free i,.ghost i,#loupe.on,#sheet rect.drawn{animation:none}#areas .beam{height:100%}}
 </style>
 </head>
 <body>
 <header>
- <div><h1 id="title">Průběh přepisu</h1><p id="phase" class="t">Čekám na data ze složky dashboard…</p><p id="change" class="t"></p></div>
- <div><div class="number" id="n-scans"></div><span id="n-scans-label">přečtených skenů</span></div>
- <div><div class="number" id="n-records"></div><span id="unit">záznamů</span></div>
- <div><div class="number" id="n-uncertain"></div><span>nejistých údajů</span></div>
- <div><div class="number" id="n-time"></div><span id="n-time-label">uplynulo</span></div>
- <div><div class="number" id="n-left"></div><span id="n-left-label">do konce čtení</span></div>
+ <div><h1 id="title">Průběh přepisu</h1><p id="waiting" class="t">Čekám na data ze složky dashboard…</p></div>
+ <div id="n-time" class="number"></div>
 </header>
+<ol id="steps" aria-label="Kroky práce"></ol>
 <section id="book" aria-label="Kniha sken po skenu">
  <div id="spine"></div>
  <div id="legend">
@@ -141,15 +191,16 @@ dd.small{font-size:15px}
  <section id="desk" aria-label="Sken">
   <div id="toolbar">
    <button id="b-back" aria-label="Předchozí sken">‹</button><strong id="s-id">–</strong>
-   <button id="b-next" aria-label="Další sken">›</button><span class="t" id="s-caption"></span>
-   <button id="b-live" aria-pressed="true" title="Přeskakuje na sken, do kterého čtenář právě něco zapsal">Sledovat čtení</button>
+   <button id="b-next" aria-label="Další sken">›</button><span class="t" id="s-caption"></span><span id="doing"></span>
+   <button id="b-live" aria-pressed="true" title="Drží se jednoho čtenáře a jde s ním sken po skenu">Sledovat čtení</button>
    <button id="b-frames" aria-pressed="true">Výřezy</button>
    <button id="b-whole">Celý sken</button>
   </div>
-  <div id="canvas"><div id="sheet" hidden><img id="image" alt="Sken stránky"><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
+  <div id="canvas"><div id="sheet" hidden><img id="image" alt="Sken stránky"><div id="areas"></div><svg viewBox="0 0 100 100" preserveAspectRatio="none"></svg></div>
    <div id="empty">Vyber sken v horním pruhu.</div></div>
+  <div id="loupe" aria-label="Právě zvětšená místa"></div>
  </section>
- <section id="transcript" aria-label="Přepis"><div id="transcript-head"><h2>Přepis</h2><p id="r-caption"></p></div>
+ <section id="transcript" aria-label="Přepis"><div id="transcript-head"><div><h2>Přepis</h2><button id="b-today" aria-pressed="true" disabled>Dnešní podoby</button></div><p id="r-caption"></p></div>
   <div id="records"></div></section>
 </main>
 <script>
@@ -164,33 +215,162 @@ let state=null,writtenAt='',selected=null,version=null,data=null,live=true,activ
 
 /* data come as scripts, so that the page also works when opened straight from the disk */
 const load=src=>{const s=document.createElement('script');s.src=src+'?'+Date.now();s.onload=s.onerror=()=>s.remove();document.head.append(s)};
-window.STATE=(d,when)=>{const text=JSON.stringify(d);if(text===stamp)return;const first=!state;stamp=text;state=d;writtenAt=when;render(first)};
-window.SCAN=d=>{if(d.id!==selected)return;const previous=data&&data.id===d.id?data:null;data=d;renderRecords(previous);renderFrames()};
+window.STATE=(d,when)=>{const text=JSON.stringify(d);if(text===stamp)return;const first=!state;stamp=text;state=d;writtenAt=when;if(first)d.scans.forEach(mark);render(first)};
+window.SCAN=d=>{if(pending?.id===d.id){pending.r(d);pending=null}else if(d.id===selected&&!playing){showScan(d);const s=scanOf(d.id);if(s)mark(s)}};
+
+/* Following one reader. All data come from the files: prepare_scan.py notes what was cut out,
+   readings and corrections.csv bring the rest. A reader checks one scan and reads the next in the same
+   step and saves a scan at once, so the page plays the news back: scan by scan, record by record. */
+let leader=null,run=0,busy=false,playing=0,replay=false,current=null,empty=false,freshFrom=Infinity,pending=null,imageReady=null,turn=0,imageLoaded=()=>{};
+const seen=new Map(),shown=new Set(),PLAIN=/first|overview/,STRIPS=/first|second|overview/;
+const wait=ms=>new Promise(r=>setTimeout(r,document.hidden?0:ms));
+const scanOf=id=>state.scans.find(s=>s.id===id);
+const mark=s=>seen.set(s.id,{v:s.v,n:s.changes||0});
+const isNews=s=>{const k=seen.get(s?.id);return !!s?.v&&(!k||k.v!==s.v||k.n<(s.changes||0))};
+const keyOf=w=>[w.at,w.scan,w.kind].join();
+const plural=(n,a,b,c)=>`${n} ${n===1?a:n>1&&n<5?b:c}`;
+function leading(change){ // change: the next reader takes over only when the page has shown the work of this one
+ const own=state.agents.filter(a=>a.who===leader),last=own.find(a=>a.finished&&a.scans?.some(id=>isNews(scanOf(id))));
+ let a=own.find(a=>a.activity)||last;
+ if(!a&&leader!==null&&busy&&!change)return own.at(-1);
+ a=a||state.agents.find(a=>a.activity);
+ if(a&&a.who!==leader){if(leader!==null)state.scans.forEach(s=>s.id===selected||mark(s));leader=a.who}
+ return a;
+}
+function nextVisit(){
+ const here=scanOf(selected);
+ if(here&&seen.has(selected)&&isNews(here))return {scan:selected,work:leading()?.activity?.find(w=>w.scan===selected&&!PLAIN.test(w.kind))};
+ const a=leading(true);
+ document.querySelectorAll('.agent').forEach(e=>{const b=e.querySelector('[data-who]'),on=!!b&&b.dataset.who===a?.who;e.classList.toggle('led',on);if(b)b.textContent=on?'sleduješ':'sledovat'});
+ if(!a){const n=latest()||(selected?null:state.scans[0]);return n&&(n.id!==selected||isNews(n)||versionOf(n)!==version)?{scan:n.id}:null}
+ // the first reading of the next scan runs beside the check, its turn comes with the next step
+ const all=a.activity||[],checks=all.filter(w=>!PLAIN.test(w.kind)),list=checks.length?checks:all.slice(-1);
+ for(const id of new Set([selected,...list.map(w=>w.scan),...(a.scans||[])])){
+  const own=list.filter(w=>w.scan===id),work=own.find(w=>!shown.has(keyOf(w)));
+  if(work||isNews(scanOf(id)))return {scan:id,work:work||own[0]};
+ }
+ // enlarged places on several scans: the reader has them all open, go round them
+ if(checks.length>1&&!document.hidden&&checks.every(w=>w.kind!=='second'))return {scan:checks[++turn%checks.length].scan,work:checks[turn%checks.length]};
+ return here&&versionOf(here)!==version?{scan:selected,work:list.find(w=>w.scan===selected)}:null;
+}
+async function advance(){
+ if(busy||!live||!state)return;
+ busy=true;const me=++run;
+ try{for(let x;me===run&&live&&(x=nextVisit());)await visit(x,me)}finally{if(me===run){busy=false;showWork()}}
+}
+function stop(){ // the user took over: show everything at once
+ run++;busy=false;replay=false;if(playing){playing=0;if(data){renderRecords(data);renderFrames()}}
+}
+async function visit({scan,work},me){
+ const s=scanOf(scan),who=leader,k=seen.get(scan)||{v:0,n:0},isNew=!!s.v&&!k.v,watched=empty&&scan===selected,stale=scan!==selected||!data||versionOf(s)!==version;let n=s.changes||0;
+ if(scan!==selected)openScan(scan,true);
+ version=versionOf(s);current=work?{...work,who}:null;showWork();
+ await Promise.race([imageReady,wait(5000)]);if(me!==run)return;
+ if(isNew&&!watched&&work&&STRIPS.test(work.kind)){ // it was read while the previous scan was being checked
+  const whole=work.areas.every(a=>a[1]===0&&a[3]===100); // records were not known at the first reading
+  current={...work,who,kind:'first',areas:whole?work.areas:[[0,0,100,100,'']]};replay=true;showWork();await wait(3500);if(me!==run)return;replay=false;
+ }
+ if(s.v&&stale){
+  const d=await fetchScan(scan);if(me!==run)return;
+  if(d){
+   n=Math.max(n,d.corrections||0); // the file may be newer than the state
+   if(isNew)await playFill(d,me);
+   else if(d.corrections>k.n&&(d.changes||[]).some(c=>c.n>=k.n))await playFixes(d,k.n,me);
+   else showScan(d);
+   if(me!==run)return;
+  }
+ }
+ seen.set(scan,{v:s.v,n});current=work?{...work,who}:null;if(work)shown.add(keyOf(work));showWork();
+ await wait(!work?800:/words|compare/.test(work.kind)?6500:work.kind==='uncertain'?5000:work.kind==='second'?4000:0);
+}
+function fetchScan(id){return new Promise(r=>{pending={id,r};load(`dashboard/${id}.js`);setTimeout(()=>{if(pending?.r===r)pending=null;r(null)},4000)})}
+function showScan(d){
+ const previous=data&&data.id===d.id?data:null;data=d;empty=false;
+ if(!previous)freshFrom=Infinity;else if(d.corrections>previous.corrections)freshFrom=previous.corrections;
+ renderRecords(previous);renderFrames();showWork();
+}
+const parts=f=>document.querySelectorAll('article,#sheet rect,#sheet span[data-of]').forEach(f);
+async function playFill(d,me){
+ playing=1;data=d;empty=false;freshFrom=Infinity;renderRecords(null);renderFrames();showWork();parts(x=>x.classList.add('hid'));
+ for(const r of d.records){
+  parts(x=>{if((x.dataset.record??x.dataset.of)===r.id){x.classList.remove('hid');x.classList.add(x.tagName==='ARTICLE'?'new':'drawn')}});
+  activate(r.id,{scroll:true});await wait(Math.min(520,9000/d.records.length));if(me!==run)return;
+ }
+ activate(null);$('transcript').scrollTo({top:0,behavior:'smooth'});await wait(400);if(me!==run)return;playing=0;
+}
+async function playFixes(d,from,me){
+ const same=data?.id===d.id;playing=2;data=d;empty=false;
+ if(!same){freshFrom=Infinity;renderRecords(d)}
+ freshFrom=from;renderFrames();showWork();
+ const fresh=d.changes.filter(c=>c.n>=from),ids=[...new Set(fresh.map(c=>c.record))],later=document.createElement('div');
+ later.innerHTML=recordsHtml(d);
+ const pace=Math.min(1,16000/(1000*ids.length+650*fresh.length));
+ for(const id of ids){
+  const q=`article[data-record="${CSS.escape(id)}"]`,a=later.querySelector(q);if(!a)continue;
+  a.querySelectorAll('.fresh').forEach(x=>x.classList.add('play'));$('records').querySelector(q)?.replaceWith(a);
+  activate(id,{scroll:true});await wait(pace*(1000+650*a.querySelectorAll('.fresh').length));if(me!==run)return;
+ }
+ activate(null);renderRecords(d);playing=0;
+}
+
+/* what a reader has open: strips of the page, or enlarged places with a loupe */
+function workHere(){
+ if(live&&busy)return {who:current?.who,w:current};
+ const all=state.agents.filter(a=>a.activity).flatMap(a=>a.activity.filter(w=>w.scan===selected).map(w=>({who:a.who,w})));
+ return all.filter(x=>x.who===leader).at(-1)||all.at(-1)||{};
+}
+const workText=w=>({overview:'si prohlíží sken',first:'čte poprvé',second:'kontroluje druhým čtením',uncertain:'hledá nejistá místa',words:`zvětšuje ${plural(w.areas.length,'místo','místa','míst')}`,compare:'porovnává zápisy'})[w.kind]||'pracuje';
+function gaps(areas){ // columns the reader left out
+ const out=[];let x=0;for(const [a,,b] of areas.slice().sort((p,q)=>p[0]-q[0])){if(a-x>.3)out.push([x,a]);x=Math.max(x,b)}if(100-x>.3)out.push([x,100]);return out}
+function recordAtArea([x0,y0,x1,y1,r]){
+ if(r)return r;const x=(x0+x1)/2,y=(y0+y1)/2;
+ return data?.records.find(r=>r.crop.some(v=>v.x0<=x&&x<=v.x1&&v.y0<=y&&y<=v.y1))?.id??''}
+function showWork(){
+ if(!state||!selected)return;
+ const {who,w}=workHere(),s=scanOf(selected),d=$('doing'),kind=playing===1?'writes':playing===2?'fixes':replay?'first':w?w.kind:s?.checked?'checked':'';
+ const text=playing===1?'zapisuje přepis':playing===2?`opravuje ${plural(data.changes.filter(c=>c.n>=freshFrom).length,'údaj','údaje','údajů')}`:replay?`${who}: první čtení, záznam`:w?`${who} ${workText(w)}`:kind?'zkontrolováno':'';
+ d.className=kind?'on '+kind:'';if(d.textContent!==text)d.textContent=text;
+ if(!data&&!s?.v&&w&&PLAIN.test(w.kind)){empty=true;$('r-caption').textContent=`${who} právě čte. Přepis se objeví, až ho zapíše.`}
+ if(!data&&(empty||replay)&&!$('records').firstChild)$('records').innerHTML='<div class="ghost"><i style="width:35%"></i><i></i><i style="width:72%"></i></div>'.repeat(6);
+ const o=$('image'),W=o.naturalWidth,H=o.naturalHeight,on=!playing&&w&&W&&!$('sheet').hidden?w:null,key=on?`${keyOf(on)},${on.areas.length},${data?1:0},${$('desk').clientWidth}`:'';
+ if($('areas').dataset.key===key)return;$('areas').dataset.key=key;
+ const strips=on&&STRIPS.test(on.kind),box=([x0,y0,x1,y1])=>`left:${x0}%;top:${y0}%;width:${x1-x0}%;height:${y1-y0}%`;
+ $('areas').className=strips?on.kind==='second'?'w-second':'w-first':'';
+ $('areas').innerHTML=!on?'':on.areas.map(a=>`<div class="${strips?'strip':'spot'}" data-of="${esc(recordAtArea(a))}" style="${box(a)}">${strips?'<div class="beam"></div>':''}</div>`).join('')
+  +(strips&&on.areas.every(a=>a[1]===0&&a[3]===100)?gaps(on.areas).map(([a,b])=>`<div class="gap" style="${box([a,0,b,100])}"></div>`).join(''):'');
+ const zoomed=on&&/words|compare/.test(on.kind),l=$('loupe');l.innerHTML='';
+ if(zoomed){ // as few rows as keep the writing readable; the scan must keep most of the room
+  const room=$('desk').clientWidth-34,tall=$('desk').clientHeight,n=on.areas.length;
+  const size=a=>[(a[2]-a[0])/100*W,(a[3]-a[1])/100*H],full=on.areas.reduce((t,a)=>{const [w,h]=size(a);return t+w/h},0);
+  let high=0;for(let rows=1;rows<4&&high<38;rows++)high=Math.min(66,tall*.15,(room*rows*(rows>1?.86:1)-13*n)/full);
+  high=Math.max(30,high);
+  l.innerHTML=on.areas.map(a=>{const [w,h]=size(a),z=on.kind==='compare'?Math.min(96/h,tall*.13/h,room/w):Math.min(high/h,room/w),r=recordAtArea(a);
+   return `<figure data-of="${esc(r)}"><div class="pic" style="width:${w*z}px;height:${h*z}px;background-size:${W*z}px ${H*z}px;background-position:${-a[0]/100*W*z}px ${-a[1]/100*H*z}px"></div><figcaption>${r?'zápis '+esc(r):'&nbsp;'}</figcaption></figure>`}).join('');
+  l.querySelectorAll('.pic').forEach(x=>x.style.backgroundImage=`url("${o.src}")`);
+ }
+ l.classList.toggle('on',!!zoomed);applyView();
+}
 
 function render(first){
- const s=state.summary,pr=state.progress,after=afterReading();
+ const s=state.summary,names=state.running.map(r=>state.phaseNames[r.phase]+(r.total?` ${r.done}/${r.total}`:''));
  $('title').textContent=state.book;
- document.title=after?`${state.phaseNames[state.phase]}${pr?` ${pr.done}/${pr.total}`:''} – ${state.book}`:`${s.read}/${s.total} – ${state.book}`;
- const [done,total]=after?pr?[pr.done,pr.total]:[]:[s.read,s.total];
- $('n-scans').innerHTML=total==null?esc(state.phaseNames[state.phase]):`${number(done)} <small>z ${number(total)} · ${total?Math.floor(100*done/total):0} %</small>`;
- $('n-scans-label').textContent=total==null?'právě probíhá':after?pr.unit:'přečtených skenů';
- $('change').textContent=state.changed&&!state.ended?`Naposledy zapsáno ${clock(new Date(state.changed[0]))}: ${state.changed[1]}`:'';
- $('unit').textContent=state.unit;$('n-records').textContent=number(s.records);$('n-uncertain').textContent=number(s.uncertain);
+ document.title=`${state.ended?'Hotovo':names.join(' + ')||`${s.read}/${s.total}`} – ${state.book}`;
+ $('waiting').textContent='';
  renderSpine();
- $('agents').innerHTML=state.agents.slice().sort((a,b)=>!!a.finished-!!b.finished||b.has_started-a.has_started||b.assigned_at.localeCompare(a.assigned_at)).map(a=>{
+ const t=$('b-today');t.disabled=!state.todayForms;t.title=state.todayForms?'Vypnuto ukáže jen to, co stojí v matrice':'Doplní se ve fázi Normalizace jmen, až o nich koordinátor rozhodne';t.textContent=state.todayForms?'Dnešní podoby':state.phase==='conversion'?'Dnešní podoby se připravují':'Dnešní podoby až po normalizaci';
+ const led1=leading();
+ $('agents').innerHTML=state.agents.slice().sort((a,b)=>!!a.finished-!!b.finished||!!a.silent-!!b.silent||b.has_started-a.has_started||b.assigned_at.localeCompare(a.assigned_at)).map(a=>{
   const p=a.finished?100:a.done==null?0:100*a.done/a.total;
-  return `<div class="agent${a.finished?' finished':''}"><div class="row"><b>${esc(a.who)}</b><span>${a.finished?'hotovo':!a.has_started?'čeká':a.done==null?'pracuje':a.done+' z '+a.total}</span></div>
-  <div class="t">${esc(a.task)}, skeny ${esc(a.from)}${a.to!==a.from?'–'+esc(a.to):''}</div>
-  <div class="bar"><i style="width:${p}%"></i></div>${a.scan?`<div>čte <button data-scan="${esc(a.scan)}">${esc(a.scan)}</button></div>`:''}
+  const led=live&&a===led1;return `<div class="agent${a.finished?' finished':''}${led?' led':''}"><div class="row"><b>${esc(a.who)}</b><span>${a.finished?'hotovo':a.silent?(state.ended?'ukončeno':'bez odezvy'):!a.has_started?'čeká':a.done==null?'pracuje':a.done+' z '+a.total}</span></div>
+  <div class="t"${a.silent&&!state.ended?' title="Přes 20 minut po sobě nenechal stopu: buď skončil bez úklidu, nebo už neběží"':''}>${esc(a.task)}, skeny ${esc(a.from)}${a.to!==a.from?'–'+esc(a.to):''}</div>
+  <div class="bar"><i style="width:${p}%"></i></div>${a.activity?`<div class="does">${esc(workText(a.activity.find(w=>!PLAIN.test(w.kind))||a.activity.at(-1)))} · <button data-who="${esc(a.who)}">${led?'sleduješ':'sledovat'}</button></div>`:a.scan?`<div>čte <button data-scan="${esc(a.scan)}">${esc(a.scan)}</button></div>`:''}
   ${a.message?`<p>${esc(a.message)}</p>`:''}</div>`}).join('')||'<p class="t" style="padding:10px 0">Zatím nikdo nedostal úsek.</p>';
  $('messages').innerHTML=state.messages.slice().reverse().map(m=>`<li><time>${clock(new Date(m.when))}</time><b>${esc(m.who)}</b> ${esc(m.text)}</li>`).join('')||'<li class="t">Zatím nic.</li>';
  renderTimes();
- if(first&&state.scans.some(x=>x.id===linked)){follow(false);openScan(linked);return}
- if(live){ // where something was written last
-  const n=latest();
-  if(n&&(n.id!==selected||versionOf(n)!==version)){openScan(n.id);return}
-  if(!selected&&state.scans[0])openScan(state.scans[0].id);
- }else{const s=state.scans.find(x=>x.id===selected);if(s&&versionOf(s)!==version)openScan(selected);else describeSelected()}
+ if(first&&scanOf(linked)){follow(false);openScan(linked);return}
+ if(live){advance();describeSelected();showWork();return}
+ const here=scanOf(selected);if(here&&versionOf(here)!==version)openScan(selected);else describeSelected();
+ showWork();
 }
 const latest=()=>state.scans.reduce((a,b)=>b.v>(a?a.v:0)?b:a,null);
 function renderSpine(){
@@ -205,62 +385,73 @@ const PAGES={full:'celá',left:'vlevo',right:'vpravo'};
 const caption=s=>`${STATUS[s.status]}${s.who?', '+s.who:''}${s.text?', '+s.text:''}${s.uncertain?`, nejistých údajů ${s.uncertain}`:''}`;
 function describeSelected(){const s=state.scans.find(x=>x.id===selected);if(!s)return;
  $('s-id').textContent=s.id;$('s-caption').textContent=(s.folio?`folio ${s.folio} · `:'')+caption(s)}
-const afterReading=()=>!['preparation','reading','done'].includes(state.phase);
 function renderTimes(){if(!state)return;
- const now=state.ended?new Date(state.ended):new Date(),after=afterReading(),pr=state.progress,log=state.phaseLog;
- // how long each phase took; a phase may repeat, its times are added up
- const took={};log.forEach(([f,from],i)=>took[f]=(took[f]||0)+((log[i+1]?new Date(log[i+1][1]):now)-new Date(from))/1000);
- const keys=Object.keys(state.phaseNames);
- $('phase').innerHTML=keys.filter(k=>k!=='done'||state.phase===k).map(k=>{const n=esc(state.phaseNames[k])+(took[k]!=null&&k!=='done'?' '+duration(took[k]):'');return k===state.phase?`<b>${n}</b>`:n}).join(' → ');
- const total=state.started?duration((now-new Date(state.started))/1000):'–',inPhase=after&&log.length;
- $('n-time').textContent=inPhase?duration((now-new Date(log.at(-1)[1]))/1000):total;
- $('n-time-label').textContent=inPhase?`běží ${state.phaseNames[state.phase].toLowerCase()}, celkem ${total}`:'uplynulo';
- const estimate=after?pr?.remaining:state.summary.remaining;
- // the estimate belongs to the last writing of the data, count down from then on
- const left=estimate==null?null:Math.max(60,estimate-(Date.now()-new Date(after?pr.when:writtenAt))/1000);
- $('n-left').textContent=state.ended?'hotovo':left!=null?'asi '+duration(left):!after&&state.summary.read===state.summary.total?'přečteno':'–';
- const until=after?'do konce tohoto kroku':'do konce čtení';
- $('n-left-label').textContent=left!=null&&!state.ended?`${until}, kolem ${clock(new Date(Date.now()+left*1000))}`
-  :after&&pr&&pr.remaining==null&&pr.done<pr.total&&/úsek/.test(pr.unit)?'odhad bude po prvním hotovém úseku':until;
+ const now=state.ended?new Date(state.ended):new Date(),running=new Map(state.running.map(r=>[r.phase,r])),order=Object.keys(state.phaseNames);
+ $('n-time').textContent=state.started?duration((now-new Date(state.started))/1000):'';
+ // one number is enough to follow the work; the rest is there for those who ask
+ $('n-time').title=[state.started?'Celkový čas od začátku':'',`${number(state.summary.records)} ${state.unit}, ${number(state.summary.uncertain)} nejistých údajů`,state.changed&&!state.ended?`Naposledy zapsáno ${clock(new Date(state.changed[0]))}: ${state.changed[1]}`:''].filter(Boolean).join('\n');
+ $('steps').innerHTML=Object.entries(state.phaseTimes).map(([k,times])=>{
+  // steps may overlap and repeat; each one counts only the time when it really ran
+  const r=running.get(k),name=`<b>${esc(state.phaseNames[k])}</b>`,took=duration(times.reduce((a,[from,to])=>a+((to?new Date(to):now)-new Date(from)),0)/1000);
+  // readers may work ahead on a later step; it is done only when the book has moved past it
+  if(!r)return times.length&&(state.ended||order.indexOf(k)<order.indexOf(state.phase))?`<li class="done" title="Trvalo ${took}">${name}</li>`:`<li>${name}</li>`;
+  // the estimate belongs to a moment, count down from then on
+  const left=r.remaining==null?null:r.remaining-(Date.now()-new Date(r.when||writtenAt))/1000;
+  const end=!r.total?'pracuje koordinátor':r.done>=r.total?(r.readers?'':'dokončuje koordinátor'):left==null?'':left<=0?'trvá déle než obvykle':`zbývá asi <strong>${duration(Math.max(60,left))}</strong>`;
+  const text=[r.total?`${number(r.done)} z ${number(r.total)} ${esc(r.unit)}`:'',end].filter(Boolean).join(' · ');
+  return `<li class="on" title="Běží ${took}${r.round?`, ${r.round}. kolo`:''}${r.total&&left==null&&r.done<r.total?', odhad zatím není':''}"><div class="meter${r.total?'':' free'}"><i${r.total?` style="width:${100*r.done/r.total}%"`:''}></i></div>${name}<span>${text}</span></li>`}).join('');
 }
 
-function openScan(id){
- const s=state.scans.find(x=>x.id===id);if(!s)return;
+function openScan(id,quiet){ // quiet: the caller loads the transcript itself
+ const s=scanOf(id);if(!s)return;
  const other=id!==selected;selected=id;version=versionOf(s);describeSelected();
  if(other){
-  data=null;active=null;$('records').innerHTML='';$('sheet').querySelector('svg').innerHTML='';$('sheet').querySelectorAll('span').forEach(x=>x.remove());
-  $('r-caption').textContent=s.v?'':s.status==='reading'?'Přepis se tu objeví, až čtenář sken dočte.':'Tento sken se ještě nečetl.';$('transcript').scrollTop=0;history.replaceState(null,'','#'+id);
+  data=null;active=null;empty=false;zoomedIn=false;$('areas').dataset.key='?';$('records').innerHTML='';$('sheet').querySelector('svg').innerHTML='';$('sheet').querySelectorAll('span').forEach(x=>x.remove());
+  $('r-caption').textContent=s.v?'':s.status==='reading'?'Přepis se tu objeví, až čtenář sken dočte.':'Tento sken se ještě nečetl.';$('transcript').scrollTop=0;try{history.replaceState(null,'',live?location.href.split('#')[0]:'#'+id)}catch{}
   $('sheet').hidden=true;$('empty').textContent=s.image?'Načítám sken…':'Obrázek se připraví, až se sken začne číst.';
-  if(s.image)$('image').src=s.image;
+  imageReady=s.image?new Promise(r=>imageLoaded=r):null;if(s.image)$('image').src=s.image;
   document.querySelectorAll('#spine .selected').forEach(x=>x.classList.remove('selected'));
   document.querySelector(`#spine [data-scan="${CSS.escape(id)}"]`)?.classList.add('selected');
  }
- if(s.v)load(`dashboard/${id}.js`);
+ if(!quiet&&s.v)load(`dashboard/${id}.js`);
+ showWork();
 }
-$('image').onload=()=>{$('sheet').hidden=false;$('empty').textContent='';const o=$('image');$('sheet').style.width=o.naturalWidth+'px';$('sheet').style.height=o.naturalHeight+'px';showWhole();renderFrames()};
-$('image').onerror=()=>{$('sheet').hidden=true;$('empty').textContent='Sken se nepodařilo otevřít. Leží ještě na původním místě?'};
+$('image').onload=()=>{$('sheet').hidden=false;$('empty').textContent='';const o=$('image');$('sheet').style.width=o.naturalWidth+'px';$('sheet').style.height=o.naturalHeight+'px';showWhole();renderFrames();showWork();imageLoaded()};
+$('image').onerror=()=>{imageLoaded();$('sheet').hidden=true;$('empty').textContent='Sken se nepodařilo otevřít. Leží ještě na původním místě?'};
 
+const fixHtml=c=>{const kind=c.new===c.old+'?'?'doubt':c.old===c.new+'?'?'sure':'change',word=kind==='sure'?'potvrzeno':kind==='doubt'?'zpochybněno':!c.old?'doplněno':!c.new?'vypuštěno':'opraveno';
+ return `<span class="fix ${kind}${c.n>=freshFrom?' fresh':''}"><u>${word}${c.label?', '+esc(c.label):''}</u> ${c.old?`<s>${esc(czechDate(c.old))}</s>`:''}${c.old&&c.new?' → ':''}${c.new?`<b>${marked(czechDate(c.new))}</b>`:''}<em>${esc(c.why)}</em></span>`};
 function renderRecords(previous){
+ const n=(data.changes||[]).length;
+ $('r-caption').textContent=data.pages.map(s=>`${PAGES[s[0]]??s[0]}${s[1]?', folio '+s[1]:''}: ${s[2]} zápisů`).join(' · ')+(data.reason?` · ${data.reason}`:'')+(n?` · při kontrole změněno ${n}×`:'')+(modern&&state?.todayForms?' · kurzívou, jak to stojí v matrice':'');
+ $('records').innerHTML=recordsHtml(previous);
+}
+let modern=true; // today's forms first; off = only what the reader read
+const both=(written,today)=>modern&&today?`${marked(today)} <i title="Tak to stojí v matrice">${marked(written)}</i>`:marked(written);
+function recordsHtml(previous){
+ const own=r=>(data.changes||[]).filter(c=>c.record===r.id),of=(r,person)=>own(r).filter(c=>c.person===person).map(fixHtml).join('');
+ // changes of the record itself, or of a person who is no longer there
+ const rest=r=>own(r).filter(c=>!r.people.some(o=>o.path===c.person)).map(fixHtml).join('');
  const known=new Set(previous?previous.records.map(r=>r.id):[]);
- $('r-caption').textContent=data.pages.map(s=>`${PAGES[s[0]]??s[0]}${s[1]?', folio '+s[1]:''}: ${s[2]} zápisů`).join(' · ')+(data.reason?` · ${data.reason}`:'');
- $('records').innerHTML=data.records.map(r=>`<article data-record="${esc(r.id)}" class="${previous&&!known.has(r.id)?'new':''}${r.id===active?' on':''}" tabindex="0">
-  <header><b>${esc(r.id)}</b><span>${esc(r.heading)}</span><span>${marked(czechDate(r.date))}</span><span>${marked(r.place)}${r.placeToday&&r.placeToday!==r.place?` <i>${marked(r.placeToday)}</i>`:''}</span>${r.status?`<span class="status">${esc(r.status)}</span>`:''}</header>
-  <dl>${r.people.map(o=>`<dt class="u${Math.min(o.level,1)}">${esc(o.role)}</dt><dd>${marked(o.name)}${o.today?`<i>${marked(o.today)}</i>`:''}${o.details.length?`<small>${o.details.map(marked).join(' · ')}</small>`:''}</dd>`).join('')}
-  ${r.extra.map(([k,v])=>`<dt>${esc(k)}</dt><dd class="small">${marked(czechDate(v))}</dd>`).join('')}</dl>
+ return data.records.map(r=>`<article data-record="${esc(r.id)}" class="${previous&&!known.has(r.id)?'new':''}${r.id===active?' on':''}" tabindex="0">
+  <header><b>${esc(r.id)}</b><span>${esc(r.heading)}</span><span>${marked(czechDate(r.date))}</span><span>${both(r.place,r.placeToday)}</span>${r.status?`<span class="status">${esc(r.status)}</span>`:''}${own(r).length?`<span class="fixed" title="Najeď na zápis a uvidíš, co se měnilo">změněno ${own(r).length}×</span>`:''}</header>
+  <dl>${r.people.map(o=>`<dt class="u${Math.min(o.level,1)}">${esc(o.role)}</dt><dd>${both(o.name,o.today)}${o.details.length?`<small>${o.details.map(d=>d.today?`${esc(d.label)} ${modern?`<b>${marked(d.today)}</b> <i title="Tak to stojí v matrice">${marked(d.written)}</i>`:marked(d.written)}`:marked(d)).join(' · ')}</small>`:''}${of(r,o.path)}</dd>`).join('')}
+  ${r.extra.map(([k,v])=>`<dt>${esc(k)}</dt><dd class="small">${marked(czechDate(v))}</dd>`).join('')}</dl>${rest(r)}
   ${r.other.length?`<p class="other">${r.other.map(esc).join('<br>')}</p>`:''}</article>`).join('')
   +(data.remarks.length?`<div class="remarks"><b>Vzkazy čtenáře</b><ul>${data.remarks.map(h=>`<li>${esc(h)}</li>`).join('')}</ul></div>`:'');
 }
 function renderFrames(){
  const l=$('sheet');l.querySelectorAll('span').forEach(x=>x.remove());if(!data)return;
  l.querySelector('svg').innerHTML=data.records.map(r=>r.crop.map(v=>`<rect data-record="${esc(r.id)}" class="${r.uncertain?'n':''}${r.id===active?' on':''}" x="${+v.x0}" y="${+v.y0}" width="${v.x1-v.x0}" height="${v.y1-v.y0}"/>`).join('')).join('');
- for(const r of data.records)for(const v of r.crop){const s=document.createElement('span');s.textContent=r.id;s.className=r.uncertain?'n':'';s.style.left=+v.x0+'%';s.style.top=+v.y0+'%';l.append(s)}
+ for(const r of data.records)for(const v of r.crop){const s=document.createElement('span');s.textContent=r.id;s.dataset.of=r.id;s.className=r.uncertain?'n':'';s.style.left=+v.x0+'%';s.style.top=+v.y0+'%';l.append(s)}
  applyView();
 }
-function applyView(){const l=$('sheet');l.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;l.querySelectorAll('span').forEach(s=>s.style.transform=`scale(${1/view.z})`)}
+function applyView(){const l=$('sheet');l.style.transform=`translate(${view.x}px,${view.y}px) scale(${view.z})`;$('areas').style.setProperty('--k',1/view.z);l.querySelectorAll('span').forEach(s=>s.style.transform=`scale(${1/view.z})`)}
 const fit=(x,y,w,h,margin)=>{const p=$('canvas'),z=Math.min((p.clientWidth-margin)/w,(p.clientHeight-margin)/h);view={z,x:(p.clientWidth-w*z)/2-x*z,y:(p.clientHeight-h*z)/2-y*z};applyView()};
 const showWhole=()=>{zoomedIn=false;const o=$('image');if(o.naturalWidth)fit(0,0,o.naturalWidth,o.naturalHeight,16)};
 function activate(id,{zoom=false,scroll=false}={}){
  active=id;document.querySelectorAll('[data-record]').forEach(e=>e.classList.toggle('on',e.dataset.record===id));
+ document.querySelectorAll('#areas [data-of],#loupe [data-of]').forEach(e=>e.classList.toggle('now',!!id&&e.dataset.of===id));
  const a=scroll&&document.querySelector(`article[data-record="${CSS.escape(id)}"]`);
  if(a){ // the sticky heading must not cover the record; one taller than the panel shows from its top
   const head=$('transcript-head').offsetHeight,room=Math.min($('transcript').clientHeight,innerHeight)-head;
@@ -269,30 +460,40 @@ function activate(id,{zoom=false,scroll=false}={}){
  const r=data?.records.find(x=>x.id===id),v=r?.crop[0],o=$('image');
  if(zoom&&v&&o.naturalWidth)zoomedIn=true,fit(v.x0/100*o.naturalWidth,v.y0/100*o.naturalHeight,(v.x1-v.x0)/100*o.naturalWidth,(v.y1-v.y0)/100*o.naturalHeight,60);
 }
-const versionOf=s=>`${s.v}/${state.conversions||0}`; // the reading, or the conversions of names
-const follow=on=>{live=on;$('b-live').setAttribute('aria-pressed',on);if(on&&state){const n=latest();if(n)openScan(n.id)}};
+const versionOf=s=>`${s.v}/${s.changes||0}/${state.conversions||0}`; // the reading, its corrections, or the conversions of names
+const follow=on=>{stop();live=on;$('b-live').setAttribute('aria-pressed',on);if(state){if(on){state.scans.forEach(mark);shown.clear()}render(false)}};
 const step=k=>{const i=state?.scans.findIndex(s=>s.id===selected),s=state?.scans[i+k];if(s){follow(false);openScan(s.id)}};
 
-document.addEventListener('click',e=>{const t=e.target.closest('[data-scan]');if(t){follow(false);openScan(t.dataset.scan)}});
+document.addEventListener('click',e=>{const w=e.target.closest('[data-who]');if(w){leader=w.dataset.who;follow(true);return}
+ const t=e.target.closest('[data-scan]');if(t){follow(false);openScan(t.dataset.scan)}});
 $('spine').onmouseover=e=>{const s=state?.scans.find(x=>x.id===e.target.dataset?.scan);$('hovered').textContent=s?`Sken ${s.id}: ${caption(s)}`:''};
 $('spine').onmouseleave=()=>$('hovered').textContent='';
 $('b-back').onclick=()=>step(-1);$('b-next').onclick=()=>step(1);$('b-whole').onclick=showWhole;
 $('b-live').onclick=()=>follow(!live);
+$('b-today').onclick=()=>{modern=!modern;$('b-today').setAttribute('aria-pressed',modern);if(!data)return;
+ // entries the playback has not reached yet stay hidden
+ const hidden=[...document.querySelectorAll('article.hid')].map(x=>x.dataset.record);renderRecords(data);
+ document.querySelectorAll('article').forEach(x=>x.classList.toggle('hid',hidden.includes(x.dataset.record)))};
 $('b-frames').onclick=()=>{const off=$('canvas').classList.toggle('no-frames');$('b-frames').setAttribute('aria-pressed',!off)};
+$('loupe').onmouseover=e=>{const f=e.target.closest('figure');if(f?.dataset.of&&!playing)activate(f.dataset.of,{scroll:true})};
 const recordAt=e=>e.target.closest('article')?.dataset.record;
 $('records').onclick=e=>{const r=recordAt(e);if(r){follow(false);activate(r,{zoom:true})}};
-$('records').onmouseover=e=>{const r=recordAt(e);if(r&&r!==active)activate(r)};
+$('records').onmouseover=e=>{const r=recordAt(e);if(r&&r!==active&&!playing)activate(r)};
 $('records').onkeydown=e=>{if(e.key==='Enter'){const r=recordAt(e);if(r)activate(r,{zoom:true})}};
 addEventListener('keydown',e=>{if(e.key==='ArrowLeft')step(-1);if(e.key==='ArrowRight')step(1);if(e.key==='Escape')showWhole()});
 
 const cv=$('canvas');let drag=null;
 cv.onwheel=e=>{e.preventDefault();const r=cv.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,z=Math.min(6,Math.max(.03,view.z*Math.exp(-e.deltaY*.0015)));view.x=mx-(mx-view.x)*z/view.z;view.y=my-(my-view.y)*z/view.z;view.z=z;applyView()};
 cv.onpointerdown=e=>{drag={x:e.clientX-view.x,y:e.clientY-view.y,sx:e.clientX,sy:e.clientY,target:e.target.dataset?.record};cv.setPointerCapture(e.pointerId);cv.classList.add('dragging')};
-cv.onpointermove=e=>{if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;applyView();return}const r=e.target.dataset?.record;if(r&&r!==active)activate(r,{scroll:true})};
+cv.onpointermove=e=>{if(drag){view.x=e.clientX-drag.x;view.y=e.clientY-drag.y;applyView();return}
+ const x=(e.clientX-cv.getBoundingClientRect().left-view.x)/view.z/($('image').naturalWidth||1)*100;
+ cv.title=[...$('areas').querySelectorAll('.gap')].some(g=>x>parseFloat(g.style.left)&&x<parseFloat(g.style.left)+parseFloat(g.style.width))?'Tuhle část si čtenář nezvětšil':'';
+ const r=e.target.dataset?.record;if(r&&r!==active&&!playing)activate(r,{scroll:true})};
 cv.onpointerup=e=>{if(drag&&drag.target&&Math.hypot(e.clientX-drag.sx,e.clientY-drag.sy)<5){follow(false);activate(drag.target,{zoom:true,scroll:true})}drag=null;cv.classList.remove('dragging')};
 cv.onpointercancel=()=>{drag=null;cv.classList.remove('dragging')};
 cv.ondblclick=showWhole;
-addEventListener('resize',()=>{if(state)renderSpine();zoomedIn?activate(active,{zoom:true}):showWhole()});
+addEventListener('resize',()=>{if(state)renderSpine();showWork()});
+new ResizeObserver(()=>zoomedIn?activate(active,{zoom:true}):showWhole()).observe(cv);
 
 load('dashboard/state.js');setInterval(()=>load('dashboard/state.js'),4000);setInterval(renderTimes,20000);
 }

@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="680" height="700" viewBox="0 0 680 700" role="img"><title>Koordinátor, souběžní čtenáři a společná složka knihy</title><desc>Uživatel zadá knihu koordinátorovi. Ten rozdělí skeny na úseky a pustí několik čtenářů současně. Čtenáři ukládají přepisy do společné složky, ze které koordinátor kontroluje a skládá výstupy a ze které se obnovuje živý přehled.</desc>
+<style>
+text{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif}
+.th{font-size:14px;font-weight:600;fill:#2c2c2c}.ts{font-size:12px;fill:#5e5e5e}
+.box{fill:#f6f6f6;stroke:#878787}.arr{stroke:#6b6b6b;stroke-width:1.5}
+.c-purple rect{fill:#eeedfe;stroke:#534ab7}.c-purple .th{fill:#3c3489}.c-purple .ts{fill:#534ab7}
+.c-teal rect{fill:#e1f5ee;stroke:#0f6e56}.c-teal .th{fill:#085041}.c-teal .ts{fill:#0f6e56}
+.doc{fill:#fff;stroke:#878787}.fold{fill:#dedede;stroke:#878787}.wait{fill:none;stroke:#b3b3b3;stroke-dasharray:3 3}
+</style>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs>
+<rect width="680" height="700" rx="12" fill="#fff"/>
+<g><rect class="box" x="250" y="40" width="200" height="44" rx="22"/><text class="th" x="350" y="67" text-anchor="middle">Uživatel</text></g>
+<text class="ts" x="318" y="111" text-anchor="end">skeny, farnost, počet čtenářů</text>
+<line x1="330" y1="84" x2="330" y2="128" class="arr" marker-end="url(#arrow)"/>
+<line x1="370" y1="130" x2="370" y2="86" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="382" y="111" text-anchor="start">dotazy a hotová kniha</text>
+<g class="c-purple"><rect x="64" y="130" width="576" height="56" rx="12"/><text class="th" x="352.0" y="154.0" text-anchor="middle">Koordinátor</text><text class="ts" x="352.0" y="172.0" text-anchor="middle">hlavní AI agent: rozděluje práci, kontroluje, skládá výstup</text></g>
+<rect x="64" y="216" width="576" height="184" rx="12" fill="none" stroke="#b3b3b3" stroke-dasharray="5 4"/>
+<line x1="142" y1="186" x2="142" y2="234" class="arr" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="80" y="236" width="124" height="72" rx="12"/><text class="th" x="142.0" y="259.0" text-anchor="middle">Čtenář 1</text><text class="ts" x="142.0" y="277.0" text-anchor="middle">AI subagent</text><text class="ts" x="142.0" y="295.0" text-anchor="middle">skeny 1–4</text></g>
+<g><rect class="wait" x="80" y="322" width="124" height="32" rx="8"/><text class="ts" x="142" y="342" text-anchor="middle">skeny 17–20</text></g>
+<line x1="282" y1="186" x2="282" y2="234" class="arr" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="220" y="236" width="124" height="72" rx="12"/><text class="th" x="282.0" y="259.0" text-anchor="middle">Čtenář 2</text><text class="ts" x="282.0" y="277.0" text-anchor="middle">AI subagent</text><text class="ts" x="282.0" y="295.0" text-anchor="middle">skeny 5–8</text></g>
+<g><rect class="wait" x="220" y="322" width="124" height="32" rx="8"/><text class="ts" x="282" y="342" text-anchor="middle">skeny 21–24</text></g>
+<line x1="422" y1="186" x2="422" y2="234" class="arr" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="360" y="236" width="124" height="72" rx="12"/><text class="th" x="422.0" y="259.0" text-anchor="middle">Čtenář 3</text><text class="ts" x="422.0" y="277.0" text-anchor="middle">AI subagent</text><text class="ts" x="422.0" y="295.0" text-anchor="middle">skeny 9–12</text></g>
+<g><rect class="wait" x="360" y="322" width="124" height="32" rx="8"/><text class="ts" x="422" y="342" text-anchor="middle">skeny 25–28</text></g>
+<line x1="562" y1="186" x2="562" y2="234" class="arr" marker-end="url(#arrow)"/>
+<g class="c-teal"><rect x="500" y="236" width="124" height="72" rx="12"/><text class="th" x="562.0" y="259.0" text-anchor="middle">Čtenář 4</text><text class="ts" x="562.0" y="277.0" text-anchor="middle">AI subagent</text><text class="ts" x="562.0" y="295.0" text-anchor="middle">skeny 13–16</text></g>
+<g><rect class="wait" x="500" y="322" width="124" height="32" rx="8"/><text class="ts" x="562" y="342" text-anchor="middle">a další úseky</text></g>
+<text class="ts" x="352" y="381" text-anchor="middle">Fronta: kdo dočte, toho nahradí nový čtenář s dalším úsekem</text>
+<line x1="352" y1="400" x2="352" y2="440" class="arr" marker-end="url(#arrow)"/>
+<text class="ts" x="364" y="425" text-anchor="start">jeden soubor za každý sken</text>
+<rect x="64" y="442" width="576" height="116" rx="12" fill="none" stroke="#b3b3b3" stroke-dasharray="5 4"/>
+<text class="th" x="80" y="466" text-anchor="start">Společná složka knihy</text>
+<g><path class="doc" d="M80 482H236L250 496V538H80Z"/><path class="fold" d="M236 482V496H250Z"/><text class="th" x="165.0" y="506.0" text-anchor="middle">Slovník a pravidla</text><text class="ts" x="165.0" y="524.0" text-anchor="middle">píše koordinátor</text></g>
+<g><path class="doc" d="M267 482H423L437 496V538H267Z"/><path class="fold" d="M423 482V496H437Z"/><text class="th" x="352.0" y="506.0" text-anchor="middle">Přepisy skenů</text><text class="ts" x="352.0" y="524.0" text-anchor="middle">píšou čtenáři</text></g>
+<g><path class="doc" d="M454 482H610L624 496V538H454Z"/><path class="fold" d="M610 482V496H624Z"/><text class="th" x="539.0" y="506.0" text-anchor="middle">Průběh a opravy</text><text class="ts" x="539.0" y="524.0" text-anchor="middle">zapisují skripty</text></g>
+<path d="M62 158 L36 158 L36 500 L62 500" fill="none" class="arr" marker-start="url(#arrow)" marker-end="url(#arrow)"/>
+<line x1="203" y1="558" x2="203" y2="600" class="arr" marker-end="url(#arrow)"/>
+<line x1="501" y1="558" x2="501" y2="600" class="arr" marker-end="url(#arrow)"/>
+<g><path class="doc" d="M64 602H328L342 616V658H64Z"/><path class="fold" d="M328 602V616H342Z"/><text class="th" x="203.0" y="626.0" text-anchor="middle">Živý přehled</text><text class="ts" x="203.0" y="644.0" text-anchor="middle">obnovuje se sám ze složky</text></g>
+<g><path class="doc" d="M362 602H626L640 616V658H362Z"/><path class="fold" d="M626 602V616H640Z"/><text class="th" x="501.0" y="626.0" text-anchor="middle">Excel, data a zpráva</text><text class="ts" x="501.0" y="644.0" text-anchor="middle">skládá koordinátor pomocí skriptů</text></g>
+</svg>

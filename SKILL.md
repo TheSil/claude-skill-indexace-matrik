@@ -8,7 +8,7 @@ description: Přepis skenů matrik (narození/křty, sňatky, úmrtí) do pevné
 - Hlavní výstup je **JSON** pevného formátu. Excel je jeden z odvozených výstupů, nic se v něm neopravuje.
 - Rozhoduje **konzistence** (stejné jméno vždy stejně) a **poctivost** (nejisté má otazník). Sebejistá chyba je horší než otazník.
 - Čte se **očima z obrazu, žádné OCR** ani rozpoznávání rukopisu, ani jako nápověda. Python a Pillow jen upravují obraz.
-- **Nejdřív číst, potom převádět.** Čtenář opisuje doslova, převod na dnešní podoby dělá koordinátor najednou pro celou knihu.
+- **Nejdřív číst, potom normalizovat.** Čtenář opisuje doslova, převod na dnešní podoby dělá koordinátor najednou pro celou knihu.
 - **Uživatel vidí průběh živě** v `dashboard.html`. Chce-li ho, založ ho dřív, než se začne číst.
 
 ## Co dostane uživatel
@@ -93,7 +93,7 @@ Zeptej se na všechno najednou a **počkej na odpověď**, teprve pak zakládej 
 ## 1. Příprava knihy
 
 - Ověř, že jde spustit `python` (3.10 a novější) s knihovnami Pillow a openpyxl, u PDF i PyMuPDF. Co chybí, nabídni doinstalovat a počkej na souhlas.
-- Nejde-li Python nainstalovat: čtení do JSON zvládneš i bez něj. Výřezy, kontroly, sestavení a Excel počkají, řekni to uživateli hned. Bez zvětšených výřezů dávej otazník častěji.
+- Nejde-li Python nainstalovat: čtení do JSON zvládneš i bez něj. Výřezy, kontroly, spojení přepisů a Excel počkají, řekni to uživateli hned. Bez zvětšených výřezů dávej otazník častěji.
 - Do `book.json` patří odpovědi uživatele: `parish` (nebo jiný původce) a `shelfmark`. `id` = farnost a signatura malými písmeny bez diakritiky (`lhota-1234`), `name` pro lidi (`Lhota, sign. 1234, křty 1784–1790`).
 - Url a čísla snímků vyplň, jen když je uživatel dá. Jinak se na ně neptej.
 - Projdi 3–5 skenů z různých míst: rozvržení, sloupce, jazyk, střídání písařů, číslování folií.
@@ -114,10 +114,11 @@ python scripts/progress.py watch
 - `--readers` je počet, který uživatel zvolil. Víc jich najednou nikdy nespouštěj. Nechce-li přehled, dej místo `--open` volbu `--no-dashboard` a druhý příkaz vynech, ostatní platí stejně.
 - Rozmyslí-li se: `progress.py configure --readers 6`, `--dashboard on`, `--dashboard off`.
 - První příkaz založí `progress.json` a otevře přehled. Druhý spusť **na pozadí**: obnovuje stránku sám, jak čtenáři ukládají. Uživateli hned řekni, kde `dashboard.html` je.
-- Přehled ukazuje průběh, čas a odhad konce každého kroku, kdo na čem pracuje, a u každého skenu obraz s výřezy vedle přepisu. Od převodu k zápisům sám doplňuje dnešní podoby z `conversions.csv`, jakmile jsou rozhodnuté.
-- **Kvůli přehledu nikdo nedělá nic navíc.** Skript si všechno bere ze souborů čtení, které vznikají tak jako tak. Čtenáři o přehledu nevědí.
+- Přehled ukazuje průběh, čas a odhad konce všech kroků, které právě běží, kdo na čem pracuje, a u každého skenu obraz s výřezy vedle přepisu. Od normalizace sám ukazuje jako hlavní dnešní podoby z `conversions.csv`, jakmile jsou rozhodnuté, a doslovný zápis drobně u nich.
+- Sleduje jednoho čtenáře sken po skenu: které pruhy a slova má právě zvětšené, jak přibývá přepis a co při kontrole opravil. Jiného čtenáře si uživatel vybere kliknutím.
+- **Kvůli přehledu nikdo nedělá nic navíc.** Skript si všechno bere ze souborů čtení, z `corrections.csv` a z toho, co si `prepare_scan.py` sám poznamená při řezání. Čtenáři o přehledu nevědí.
 - Tvoje jsou jen příkazy `batch` a `close` na začátku a konci dávky. Jednotlivé skeny ani čtenáře nehlas.
-- **Každý další krok ohlas hned, jak začne**, i když v něm čtenáři nepracují. Od té chvíle uživatel vidí jeho čas: `progress.py phase check` (`conversion`, `assembly`, `revisit`, `sample`, `outputs`, `done`).
+- **Každý další krok ohlas hned, jak začne**, i když v něm čtenáři nepracují; souběžnou práci čtenářů pozná přehled sám. Od té chvíle uživatel vidí jeho čas: `progress.py phase check` (`conversion`, `assembly`, `revisit`, `sample`, `outputs`, `done`).
 - Nejde-li spustit nic na pozadí, přehled se obnoví při každém z těchto příkazů.
 - **`dashboard.html` neupravuj** a vlastní přehled nevyráběj. Je stejný pro všechny knihy, mění se jen data.
 - Po přerušení začni tady: `progress.py` bez příkazu vypíše stav. Přečtené skeny už znovu nepřiděluj.
@@ -140,7 +141,7 @@ python scripts/progress.py close
 - Nic dalšího k pravidlům nepřidávej. Co platí pro knihu, patří do slovníku, aby to měli všichni stejně.
 - Úsek jsou asi **4 souvislé skeny**; hustých (nad 40 záznamů) 2, téměř prázdných až 8. Stejně u druhého čtení. Delší úsek přeroste čtenářovu paměť, stojí víc a hrozí, že část viděného ztratí.
 - **Od začátku pusť plný počet čtenářů, který uživatel zvolil**, všechny naráz. Žádné zkušební kolo s menším počtem. Méně jich smí být, jen když prostředí dalšího odmítne spustit (řekni to) nebo když už není co přidělit.
-- Nad 100 skenů řekni uživateli po prvních dokončených úsecích odhad celé knihy (záznamy, čas, kolik běhů subagentů: asi jeden na 4 skeny a k tomu druhé čtení a návrat k nejistým). Je to jen informace: čtení běží dál, dokud ho uživatel sám nezastaví.
+- Nad 100 skenů řekni uživateli po prvních dokončených úsecích odhad celé knihy (záznamy, čas, kolik běhů subagentů: asi jeden na 4 skeny a k tomu druhé čtení a dořešení otazníků). Je to jen informace: čtení běží dál, dokud ho uživatel sám nezastaví.
 - Nové pravidlo zapiš do slovníku s dalším volným `id` a projdi podle něj i hotové skeny. `id` pravidel neměň, čtenáři se na ně odkazují.
 
 ## 3. Kontrola čtení
@@ -154,13 +155,14 @@ python scripts/progress.py close
 - Má-li písař součty (na straně, na konci roku), porovnej je s `count`.
 - Žádný zápis nemaž ani nevyřazuj. Škrtnutý, zdvojený a nečitelný má `entry_state` s důvodem a do počtu se započítává.
 
-## 4. Převod
+## 4. Normalizace jmen
 
 ```
 python scripts/build_json.py readings --dictionary dictionary.json --prepare-conversions conversions.csv
 ```
 
 - Vznikne `kind;written;orig;modern;occurrences;suggested`. Známé podoby jsou předvyplněné ze slovníku a z tabulek.
+- Rozhodnutí zapisuj do `conversions.csv` **po dávkách**, ne až všechna na konci. Uživatel tak v přehledu hned vidí dnešní podoby i postup.
 - Příjmení a povolání, která tabulky neznají, skript **odhadne** podle pravopisu a označí slovem `suggested`. Projdi je všechna, varianty stojí pod sebou. Co je dobře, tomu značku smaž; zbytek oprav nebo doplň.
   - Asi polovina odhadů příjmení potřebuje opravu, hlavně délky samohlásek a německá jména.
   - U ženského tvaru odhadne i mužský `orig`. Ověř ho podle otce nebo manžela.
@@ -177,7 +179,7 @@ python scripts/build_json.py readings --dictionary dictionary.json --prepare-con
 - `orig` se podle slovníku **nikdy neopravuje**. Zdá-li se čtení chybné, vrať se ke skenu a oprav čtení.
 - Otazník ze zápisu nepřenášej, skript ho zachová. Přidej ho, jen když je nejistý sám převod (`Hálek?`).
 
-## 5. Sestavení
+## 5. Spojení přepisů
 
 ```
 python scripts/build_json.py readings --dictionary dictionary.json --conversions conversions.csv --book book.json -o data.json --save-dictionary
@@ -198,7 +200,7 @@ python scripts/build_json.py readings --dictionary dictionary.json --conversions
 - Stejné jméno nestačí. Musí sedět ještě manželka (nejlepší znak), povolání nebo obec.
 - Nejistá totožnost má `uncertain: true`. Je to jen odkaz, **záznamy se nikdy neslučují**.
 
-## 6. Návrat k nejistým místům
+## 6. Dořešení otazníků
 
 Až je přečtená **celá kniha** a slovník obsahuje její jména, místa a osoby, vrať se ke všem otazníkům.
 
@@ -206,11 +208,11 @@ Až je přečtená **celá kniha** a slovník obsahuje její jména, místa a os
 python scripts/prepare_scan.py scans/ -o uncertain --records data.json --uncertain --sheets
 ```
 
-- Skript vypíše nejistá pole a vyřízne jejich záznamy. Postup je v [reader.md](references/reader.md#návrat-k-nejistým-místům), platí i pro tebe.
+- Skript vypíše nejistá pole a vyřízne jejich záznamy. Postup je v [reader.md](references/reader.md#dořešení-otazníků), platí i pro tebe.
 - Při větším počtu je rozděl čtenářům, jiným než poprvé: `progress.py batch --uncertain 0001-0345`. Skript vybere skeny s otazníky a dá nejvýš asi 50 polí na čtenáře.
 - Pak sestav data znovu. Vyřešená místa pomohou dalším, proto opakuj, dokud otazníků ubývá, nejvýš třikrát.
 
-## 7. Vzorek
+## 7. Namátková kontrola
 
 ```
 python scripts/prepare_scan.py scans/ -o sample --records data.json --sample 20
@@ -220,7 +222,7 @@ python scripts/prepare_scan.py scans/ -o sample --records data.json --sample 20
 - Chyba ve víc než jednom záznamu z dvaceti = projít celý úsek znovu.
 - Má-li kniha méně než 50 záznamů, stačí pětina, aspoň 5.
 
-## 8. Výstupy
+## 8. Excel a zpráva
 
 ```
 python scripts/build_xlsx.py data.json -o index_lhota-1234.xlsx
@@ -252,12 +254,12 @@ python scripts/check_xlsx.py index_lhota-1234.xlsx
 - [ ] Každý sken má soubor čtení a počet; žádný nechybí ani není dvakrát.
 - [ ] Všechny kontroly prošly bez `ERROR`, o podobných dvojicích je rozhodnuto.
 - [ ] Po přečtení celé knihy proběhl návrat ke všem otazníkům.
-- [ ] Vzorek je porovnaný s obrazem.
+- [ ] Namátková kontrola proti obrazu proběhla.
 - [ ] Rámečky výřezů sedí na záznamech.
 - [ ] V převodech nezbyla značka `suggested`, kterou nikdo neviděl.
 - [ ] Pracovní výřezy jsou uklizené (`prepare_scan.py --clean SLOŽKA` po jednotlivých složkách). Skeny, `readings/` a `dashboard/` zůstávají.
 - [ ] `progress.py phase done`; je-li přehled, ukazuje celou knihu.
-- [ ] Všechny výstupy z oddílu [Co dostane uživatel](#co-dostane-uživatel) existují a jsou z posledního sestavení.
+- [ ] Všechny výstupy z oddílu [Co dostane uživatel](#co-dostane-uživatel) existují a jsou z posledního spojení přepisů.
 
 ## Předání
 
@@ -266,7 +268,7 @@ Napiš `report.md`, česky a stručně, bez technických výrazů. Obsahuje:
 - počet skenů a záznamů, prázdné, přefocené a chybějící snímky,
 - kolik otazníků návrat vyřešil a co zůstalo nejisté: snímek, strana, o co jde,
 - převody příjmení, které stojí za kontrolu, a nová křestní jména,
-- odvozené obce s důvodem, škrtnuté, zdvojené a nečitelné zápisy, výsledek vzorku,
+- odvozené obce s důvodem, škrtnuté, zdvojené a nečitelné zápisy, výsledek namátkové kontroly,
 - co se nekontrolovalo.
 
 Potom uživateli výstupy **předej**:

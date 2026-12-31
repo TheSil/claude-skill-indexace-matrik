@@ -32,7 +32,7 @@ Obsah: [Termíny](#termíny) · [Povolání a postavení](#povolání-a-postaven
 
 ## Povolání a postavení
 
-- České, latinské i německé názvy jsou v [occupations.csv](occupations.csv). Čtenář opisuje obojí, oddělí se při převodu.
+- České, latinské i německé názvy jsou v [occupations.csv](occupations.csv). Čtenář opisuje obojí, oddělí se při normalizaci.
 - `-meister` = mistr, `-gesell` = tovaryš. Mistr se převádí jen na řemeslo (`kovář`), tovaryš celý (`kovářský tovaryš`).
 - `-in` u ženy obvykle znamená manželku (`Müllerin` = manželka mlynáře).
 - Voják jakékoli hodnosti je `voják`. Vlastní povolání má jen vojenský lékař, písař nebo pekař. `Capitaneus` je bez zmínky o vojsku spíš hejtman panství.
@@ -76,7 +76,7 @@ Obsah: [Termíny](#termíny) · [Povolání a postavení](#povolání-a-postaven
 
 ## Příjmení
 
-Pro koordinátora při převodu. Čtenář píše, co vidí.
+Pro koordinátora při normalizaci. Čtenář píše, co vidí.
 
 | zápis | dnes | příklad |
 |---|---|---|
@@ -84,7 +84,7 @@ Pro koordinátora při převodu. Čtenář píše, co vidí.
 | cz, tsch | č | Czerny, Tscherny → Černý |
 | rz, rž, rsch | ř | Dworzak → Dvořák |
 | sch, ss, ſſ | š | Duschek → Dušek |
-| g, y (= j) | j | Gelinek → Jelínek |
+| g, y (= j) | j | Gelinek → Jelínek; uvnitř slova Matiegka → Matějka, před n zvaž obojí |
 | j, y, ey, ei | í, ý, ej | Nowotny, Nowotney → Novotný |
 | k / g, p / b, t / d | podle známého příjmení | Plaha → Bláha |
 | au | ou | Kaukal → Koukal |

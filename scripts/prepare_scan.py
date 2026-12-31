@@ -26,6 +26,9 @@
 --compare puts the chosen records one below another in a single image.
 --clean deletes the crops this script made in the folder; it never touches scans or other files.
 
+In a book's folder with a live dashboard it notes there what a reader has just cut out into
+crops/READER/, so that the page can show the place being read. Nobody has to report anything.
+
 The input is images, PDFs or folders. Requires Pillow, and PyMuPDF for PDF.
 """
 import argparse
@@ -34,6 +37,7 @@ import math
 import random
 import re
 import sys
+import time
 from pathlib import Path
 
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont, ImageOps
@@ -57,7 +61,37 @@ MAX_FRAMES = 1400  # frames are not read, only checked
 STRIP_MARGIN = 0.01
 OVERLAP = 0.12  # so that a line at the edge of a crop is always whole somewhere
 
+ACTIVITY = []  # what this run cut out, for the dashboard
+
 Image.MAX_IMAGE_PIXELS = None
+
+
+def note(kind, file, page, areas):
+    """Remember the areas (x0, y0, x1, y1 as a share of the scan, record id) taken from a scan."""
+    ACTIVITY.append({"kind": kind, "file": file, "page": page, "areas": [
+        [*(round(100 * min(1, max(0, x)), 1) for x in area), str(id_).rpartition("-")[2]]
+        for *area, id_ in areas]})
+
+
+def save_activity(output, started, cleaned=False):
+    """Tell the dashboard what is being read, or that a reader has cleaned up and so finished.
+
+    A failure here must never disturb the reading.
+    """
+    try:
+        folder = Path("dashboard")
+        parts = output.resolve().relative_to(Path.cwd().resolve()).parts
+        if (len(parts) != 2 if cleaned else not ACTIVITY or len(parts) < 2) or (
+                parts[0] != "crops" or not folder.is_dir()):
+            return
+        folder /= "activity"
+        folder.mkdir(exist_ok=True)
+        with open(folder / f"{parts[1]}.jsonl", "a", encoding="utf-8", newline="\n") as f:
+            f.write(json.dumps({"started": round(started, 1), "ended": round(time.time(), 1),
+                                "scans": ACTIVITY,
+                                **({"cleaned": True} if cleaned else {})}) + "\n")
+    except (OSError, ValueError):
+        pass
 
 
 def natural_key(path):
@@ -355,6 +389,9 @@ def crop_records(grouped, scans, folder, a):
             records = [x for x in grouped[key] if x[0] in selected]
             found_keys.add(key)
             print(f"{title} ({img.width}×{img.height} px)")
+            note("uncertain" if uncertain else "second", *key,
+                 [(p, 0, q, 1, "") for p, q in a.strips] if whole_strips else
+                 [(*(v[k] / 100 for k in ("x0", "y0", "x1", "y1")), i) for i, v, _ in records])
             for order, (id_, v, rec) in enumerate(records):
                 x0, x1 = max(0, v["x0"] - MARGIN) / 100, min(100, v["x1"] + MARGIN) / 100
                 y0, y1 = max(0, v["y0"] - MARGIN) / 100, min(100, v["y1"] + MARGIN) / 100
@@ -420,6 +457,7 @@ def words(grouped, scans, folder, text, a):
     wanted, pieces, found_ids = {m[0] for m in locations}, [], set()
     for file in scans:
         for key, _, img in needed_pages(file, grouped, wanted):
+            areas = []
             for id_, v, _ in grouped[key]:
                 if id_ in found_ids:
                     continue  # a record on two scans: the first part counts
@@ -428,10 +466,13 @@ def words(grouped, scans, folder, text, a):
                 for i, x0, x1, y0, y1 in locations:
                     if i == id_:
                         found_ids.add(i)
-                        piece = crop(img, x + max(0, x0 - .01) * s, y + y0 * h,
-                                     x + min(1, x1 + .01) * s, y + y1 * h)
+                        area = (x + max(0, x0 - .01) * s, y + y0 * h,
+                                x + min(1, x1 + .01) * s, y + y1 * h)
+                        piece = crop(img, *area)
+                        areas.append((*area, i))
                         pieces.append((i, fit_to_sheet(piece, SHEET_WORDS, img, a.zoom,
                                                        a.contrast)))
+            note("words", *key, areas)
     if wanted - found_ids:
         sys.exit("ERROR: the record or its scan is not here: "
                  + ", ".join(sorted(wanted - found_ids)))
@@ -443,6 +484,8 @@ def compare(grouped, scans, folder, record_ids):
     strips, width = {}, 1800
     for file in scans:
         for key, _, img in needed_pages(file, grouped, record_ids):
+            note("compare", *key, [(*(v[k] / 100 for k in ("x0", "y0", "x1", "y1")), i)
+                                   for i, v, _ in grouped[key] if i in record_ids])
             for id_, v, _ in grouped[key]:
                 if id_ in record_ids:
                     piece = crop(img, max(0, v["x0"] - MARGIN) / 100,
@@ -471,6 +514,8 @@ def compare(grouped, scans, folder, record_ids):
 
 def clean(folder):
     """Delete crops made by this script in the folder and its subfolders, and empty folders."""
+    if folder.is_dir():
+        save_activity(folder, time.time(), cleaned=True)
     own_folders = [marker.parent for marker in folder.rglob(MARKER)]
     if not own_folders:
         sys.exit(f"ERROR: {folder} was not created by this script, nothing deleted")
@@ -502,6 +547,7 @@ def draw_frames(img, records):
 def main():
     sys.stdout.reconfigure(encoding="utf-8")
     sys.stderr.reconfigure(encoding="utf-8")
+    started = time.time()
     p = argparse.ArgumentParser(description=__doc__,
                                 formatter_class=argparse.RawDescriptionHelpFormatter)
     p.add_argument("input", nargs="*")
@@ -566,6 +612,12 @@ def main():
     a.output.mkdir(parents=True, exist_ok=True)
     if not any(a.output.iterdir()):  # only our own empty folder, never a folder of scans
         (a.output / MARKER).touch()
+    prepare(a, areas)
+    save_activity(a.output, started)
+
+
+def prepare(a, areas):
+    """Make what the checked options ask for."""
     if a.words:
         words(load_records(a.records), files(a.input), a.output, a.words, a)
         return
@@ -584,9 +636,13 @@ def main():
     # does not overwrite the crop without enhancement
     suffix = "_contrast.jpg" if a.contrast else ".jpg"
     for file in files(a.input):
-        for title, img in pages(file):
+        for number, (title, img) in enumerate(pages(file), 1):
             s, v = img.size
             print(f"{title} ({s}×{v} px)")
+            note("words" if areas else "overview" if a.overview else "first", file.name,
+                 number if file.suffix.lower() == ".pdf" else None,
+                 [(*area, "") for _, area in areas] or [(p, 0, q, 1, "") for p, q in a.strips or ()]
+                 or [(0, 0, 1, 1, "")])
             if a.strips:
                 save_strips(img, None, a.output, a)
             if a.sheets:
