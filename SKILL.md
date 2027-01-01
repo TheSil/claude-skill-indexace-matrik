@@ -168,10 +168,10 @@ python scripts/build_json.py readings --dictionary dictionary.json --prepare-con
   - U ženského tvaru odhadne i mužský `orig`. Ověř ho podle otce nebo manžela.
 - **Jméno:** normalizovaná česká podoba podle [given-names.csv](references/given-names.csv). `Johanna` → `Jana`, `Marianna` → `Marie`, dvě slova `Maria Anna` → `Marie Anna`.
 - **Příjmení, moderně:** totéž jméno dnešním pravopisem (`Nowak` → `Novák`), ne jiné známější. Rozhoduj v tomto pořadí, ať každá kniha vyjde stejně:
-  1. Podoba ze slovníku farnosti.
+  1. Podoba ze slovníku farnosti. Odporuje-li bodům 2 a 3, oprav ji i ve slovníku.
   2. Měň jen pravopis podle [tabulky](references/reading.md#příjmení). Jiné hlásky nepřidávej ani nevyměňuj, i když je podobné jméno běžnější: `Krutil` není `Kroutil`.
   3. Délky a háčky, které v zápisu nejsou, doplň podle dnešního běžného tvaru (`Kucera` → `Kučera`). Kolísá-li dnes, nech bez nich.
-  4. Varianty jednoho jména v knize sjednoť na nejčastější (`Schmied`, `Schmid`). Německá nepřekládej.
+  4. Teprve převedené podoby jednoho jména sjednoť na nejčastější v knize (`Schmied`, `Schmid`). Německá nepřekládej.
 - **Příjmení, orig:** vyplň, jen když je zápis přechýlený nebo v jiném pádu (`Nowakowa` → `Nowak`). Prázdné = stejné jako zápis.
 - **Příjmení jsou vždy nepřechýlená** a nikdy se nespojují s křestním jménem.
 - **Povolání:** české podstatné jméno malým písmenem (`kovář`). Žena označená povoláním muže: `manželka mlynáře`.

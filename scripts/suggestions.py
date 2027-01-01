@@ -10,7 +10,7 @@ from register import STATUS, OCCUPATIONS_TABLE, read_csv, key
 GERMAN = re.compile(
     r"[üöä]|sch[lmnrwt]|ei|eu|äu|pf|ck(?!y$)|tz$|ff|mann|er$|berg|bach|b[uo]rg|dor[fp]+|feld|hoff?"
     r"|wald|stein|bauer|walt|hard|hart|fried|wolf|kopf|haus|ein|ier|ll$|ng|nd|ld|rt|lt$|rn|ehr"
-    r"|ohn|dt")
+    r"|ohn|dt|tt$")
 CZECH = re.compile(r"[čřžšěň]|cz|rz|sky$|sk[iý]$|ek$|ik$|[aeiou]cek$|ka$|ko$|il$|al$|la$"
                    r"|ow|ova|ni?y$"
                    r"|czik|[^aeiou]j$|[^aeiou]ak$|acz$|^ss[^aeiou]|schek|schka|schik|sch?ky$"

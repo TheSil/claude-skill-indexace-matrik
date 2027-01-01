@@ -90,7 +90,7 @@ Pro koordinátora při normalizaci. Čtenář píše, co vidí.
 | ss, ß | š, nebo s podle dnešního jména | Pospissil → Pospíšil, Karassek → Karásek |
 | scž, schcž | šť, před souhláskou št | Schcžepan → Štěpán |
 | ph, ck, th | f, k, t | Philipek → Filipek, Mickschik → Mikšík |
-| zdvojená souhláska | jedna | Kollarzik → Kolařík |
+| zdvojená souhláska | jedna, jen u českých jmen | Kollarzik → Kolařík, Fialla → Fiala |
 | g | j | Gelinek → Jelínek, Matiegka → Matějka; před n zvaž obojí |
 | y | ý, í, u samohlásky j | Nowotny → Novotný, Hayduk → Hajduk |
 | j, ij | dlouhé í, ý | Kreiczj → Krejčí, Konecznj → Konečný |
@@ -107,7 +107,9 @@ Pro koordinátora při normalizaci. Čtenář píše, co vidí.
 - **-ka:** Nowaczka → Nowak. Pozor: Hruška, Procházka jsou základní tvary.
 - **Pády:** `Nowaki`, „dcera Jana Nováka“, „syn Nowakuw“ → 1. pád.
 - Připouští-li tabulka dvě hlásky a dnešní jméno neznáš, dej první z nich a otazník.
-- **Německá** (bez háčku a české přípony jako -ek, -ík, -ka, -ský): tabulku na ně nepoužívej (Schneider, Beck, Kraus) a nepřekládej je (Schneider není Krejčí). Varianty sjednoť na nejčastější v knize (Mayer, Maier).
+- **Německá:** tabulku na ně nepoužívej (Schneider, Beck, Kraus) a nepřekládej je (Schneider není Krejčí). `ß` je `ss`. Zdvojení doplň i uber podle dnešního běžného tvaru (Herman → Hermann, Braunner → Brauner).
+- **České, nebo německé?** Rozhoduje dnešní jméno, ne jen přípona: Fiala je česká i bez háčku. Nevíš-li, nebo existuje-li dnes obojí (Pitner, Pittner), nech zdvojení podle zápisu, bez otazníku.
+- **Varianty:** nejdřív převeď každý zápis zvlášť, teprve výsledky sjednoť na nejčastější v knize (Mayer, Maier). Starý zápis tak nevyhraje.
 - **„Jinak“, „alias“, „vulgo“, „po chalupě“:** první do příjmení, druhé do `alias`.
 
 ## Rozvržení knih
