@@ -16,10 +16,13 @@ CZECH = re.compile(r"[čřžšěň]|cz|rz|sky$|sk[iý]$|ek$|ik$|[aeiou]cek$|ka$|
                    r"|czik|[^aeiou]j$|[^aeiou]ak$|acz$|^ss[^aeiou]|schek|schka|schik|sch?ky$"
                    r"|^kr|^hr|^chl|^dw|^mr|^tr[zž]|^prz|^pri|^wl|^zd")
 RULES = [(re.compile(a), b) for a, b in (
-    (r"ß", "ss"), (r"^ss", "š"), (r"acz$", "áč"), (r"s?ch?[cč][zž]", "šč"), (r"sc[zž]", "šč"),
-    (r"t[cč][zž]|tsch|cž", "č"),
+    (r"ij$", "j"), (r"uo(?=[^aeiouy])", "ů"),
+    (r"(?:ss|ß)(?=ek$|i[kl]$|k[ao]$)", "š"), (r"ß", "ss"), (r"^ss", "š"), (r"acz$", "áč"),
+    (r"s?ch?[cč][zž]", "šč"), (r"sc[zž]", "šč"),
+    (r"t[cč][zž]|tsch|cž|čz", "č"),
     (r"czs|tzs|cts", "c"), (r"r[zž]|rsch", "ř"), (r"sch", "š"), (r"[tc]z$", "c"),
-    (r"(?<=[aeiouy])tz(?=[aeiouy])", "c"), (r"cz", "č"), (r"ph", "f"), (r"th|dt", "t"),
+    (r"(?<=[aeiouy])tz(?=[aeiouy])", "c"),
+    (r"cz(?=l|ian$)|(?<=i)cz(?=a$)", "c"), (r"cz", "č"), (r"ph", "f"), (r"th|dt", "t"),
     (r"w", "v"), (r"x", "ks"), (r"qu", "kv"), (r"([bdfgklmnprstvz])\1", r"\1"),
     (r"šč(?=[iě])|šč(?=e)", "šť"), (r"šťe|šťie", "ště"), (r"šč$", "šť"), (r"šč", "št"),
     (r"([dtnbpvmf])ie", r"\1ě"), (r"([řčžšj])ie", r"\1e"),
@@ -33,7 +36,7 @@ RULES = [(re.compile(a), b) for a, b in (
 
 def suggest_surname(written):
     """Probable form of today; German names and nobles' predicates stay as written."""
-    lower_text = written.casefold().replace("ÿ", "y")
+    lower_text = written.casefold().replace("ÿ", "y").replace("ż", "ž")
     if " " in written or GERMAN.search(lower_text) and not CZECH.search(lower_text):
         return written.replace("ÿ", "y")
     if not CZECH.search(lower_text) and not re.search(r"[wžšč]|sch|tsch", lower_text):

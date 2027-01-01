@@ -81,12 +81,21 @@ Pro koordinátora při normalizaci. Čtenář píše, co vidí.
 | zápis | dnes | příklad |
 |---|---|---|
 | w | v | Nowak → Novák |
-| cz, tsch | č | Czerny, Tscherny → Černý |
-| rz, rž, rsch | ř | Dworzak → Dvořák |
-| sch, ss, ſſ | š | Duschek → Dušek |
-| g, y (= j) | j | Gelinek → Jelínek; uvnitř slova Matiegka → Matějka, před n zvaž obojí |
-| j, y, ey, ei | í, ý, ej | Nowotny, Nowotney → Novotný |
-| k / g, p / b, t / d | podle známého příjmení | Plaha → Bláha |
+| v na začátku před souhláskou | v, nebo u | Vrba, ale Vher → Uher |
+| cž, čz, tsch | č | Tscherny → Černý |
+| cz, tcz | č, nebo c podle dnešního jména | Czerny → Černý, Waczulik → Vaculík |
+| tz | c | Sumetz → Sumec |
+| rz, rž, rż, rsch | ř | Dworzak → Dvořák |
+| sch, ſſ | š | Duschek → Dušek |
+| ss, ß | š, nebo s podle dnešního jména | Pospissil → Pospíšil, Karassek → Karásek |
+| scž, schcž | šť, před souhláskou št | Schcžepan → Štěpán |
+| ph, ck, th | f, k, t | Philipek → Filipek, Mickschik → Mikšík |
+| zdvojená souhláska | jedna | Kollarzik → Kolařík |
+| g | j | Gelinek → Jelínek, Matiegka → Matějka; před n zvaž obojí |
+| y | ý, í, u samohlásky j | Nowotny → Novotný, Hayduk → Hajduk |
+| j, ij | dlouhé í, ý | Kreiczj → Krejčí, Konecznj → Konečný |
+| uo | ů | Kuorka → Kůrka |
+| ey, ei | ej, na konci ý | Nowotney → Novotný |
 | au | ou | Kaukal → Koukal |
 | ie, e | ě | Niemecz → Němec |
 
@@ -97,7 +106,8 @@ Pro koordinátora při normalizaci. Čtenář píše, co vidí.
 - **-iana, -ianae** (latinsky): Dworzakiana → Dworzak.
 - **-ka:** Nowaczka → Nowak. Pozor: Hruška, Procházka jsou základní tvary.
 - **Pády:** `Nowaki`, „dcera Jana Nováka“, „syn Nowakuw“ → 1. pád.
-- **Německá:** jedna běžná podoba pro všechny varianty (Mayer, Maier, Meyer → Mayer). Nepřekládej (Schneider není Krejčí).
+- Připouští-li tabulka dvě hlásky a dnešní jméno neznáš, dej první z nich a otazník.
+- **Německá** (bez háčku a české přípony jako -ek, -ík, -ka, -ský): tabulku na ně nepoužívej (Schneider, Beck, Kraus) a nepřekládej je (Schneider není Krejčí). Varianty sjednoť na nejčastější v knize (Mayer, Maier).
 - **„Jinak“, „alias“, „vulgo“, „po chalupě“:** první do příjmení, druhé do `alias`.
 
 ## Rozvržení knih

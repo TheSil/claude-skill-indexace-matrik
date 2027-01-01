@@ -96,7 +96,7 @@ python scripts/prepare_scan.py scans/ -o crops/reader_1 --records readings/0012.
 **Texty**
 - Doslova, jak je psáno: `Johann`, `Nowakowa`, `Kanitz`, `Schmied`. Nepřekládej, neopravuj, neodpřechyluj.
 - Křestní jméno a příjmení patří vždy do vlastních polí.
-- Háčky, čárky a přehlásky opiš (`Blažik`, `Müller`). Znaménko nad dvojicí cz, rz patří k druhému písmenu (`Kucžera`, `Pržikril`); kde není, piš cz, rz. Oblouček nebo jedna tečka nad u je jen součást písmene, dvě čárky jsou přehláska.
+- Háčky, čárky a přehlásky opiš (`Blažik`, `Müller`). Znaménko nad dvojicí cz, rz (háček, oblouček i tečka nad z) patří k druhému písmenu (`Kucžera`, `Pržikril`); kde není, piš cz, rz. Oblouček nebo jedna tečka nad u je jen součást písmene, dvě čárky jsou přehláska.
 - `ß` opiš, `ÿ` piš `y`. Jména a obce začínej velkým písmenem, i když je písař píše malým.
 - Slovo zalomené na dva řádky spoj. Bez rozdělovníku jde o dvě slova (`Maria / Anna` → `Maria Anna`), pokud ho písař jinde píše.
 - Jasnou zkratku křestního jména rozepiš v jazyce zápisu (`Joh.` → `Johann`). Jinou zkratku, jen když ji písař jinde píše celou nebo je ve slovníku.

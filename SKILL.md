@@ -169,7 +169,7 @@ python scripts/build_json.py readings --dictionary dictionary.json --prepare-con
 - **Jméno:** normalizovaná česká podoba podle [given-names.csv](references/given-names.csv). `Johanna` → `Jana`, `Marianna` → `Marie`, dvě slova `Maria Anna` → `Marie Anna`.
 - **Příjmení, moderně:** totéž jméno dnešním pravopisem (`Nowak` → `Novák`), ne jiné známější. Rozhoduj v tomto pořadí, ať každá kniha vyjde stejně:
   1. Podoba ze slovníku farnosti.
-  2. Měň jen pravopis (`w` → `v`, `cz` → `č`, `rž` → `ř`, `scž` → `šť`). Hlásky nepřidávej ani nevyměňuj, i když je podobné jméno běžnější: `Krutil` není `Kroutil`.
+  2. Měň jen pravopis podle [tabulky](references/reading.md#příjmení). Jiné hlásky nepřidávej ani nevyměňuj, i když je podobné jméno běžnější: `Krutil` není `Kroutil`.
   3. Délky a háčky, které v zápisu nejsou, doplň podle dnešního běžného tvaru (`Kucera` → `Kučera`). Kolísá-li dnes, nech bez nich.
   4. Varianty jednoho jména v knize sjednoť na nejčastější (`Schmied`, `Schmid`). Německá nepřekládej.
 - **Příjmení, orig:** vyplň, jen když je zápis přechýlený nebo v jiném pádu (`Nowakowa` → `Nowak`). Prázdné = stejné jako zápis.
@@ -181,7 +181,7 @@ python scripts/build_json.py readings --dictionary dictionary.json --prepare-con
   - Nerozumíš-li slovu, dej `?`. Nepřekládej odhadem a nevybírej nejbližší známé.
 - **Obec:** dnešní úřední název, jen když je jistá. Při více možnostech (Újezd, Lhota) nech zápis.
   - Pravopis názvů **ověř na webu**, ne z paměti; stačí jednou, pak platí `places` ve slovníku. Nejde-li to, napiš do zprávy, že jsou neověřené.
-  - Část obce piš `Lhota – Předměstí`, má-li vlastní běžný název, jen tím.
+  - Část obce piš vždy i s obcí: `Lhota – Předměstí`.
 - `orig` se podle slovníku **nikdy neopravuje**. Zdá-li se čtení chybné, vrať se ke skenu a oprav čtení.
 - Otazník ze zápisu nepřenášej, skript ho zachová. Přidej ho, jen když je nejistý sám převod (`Hálek?`).
 
